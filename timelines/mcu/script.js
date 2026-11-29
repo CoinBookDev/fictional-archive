@@ -45,9 +45,9 @@ const zoomLabel = document.getElementById("zoomLabel");
 
 async function loadTimeline() {
 
-    showLoading();
-
     try {
+
+        showLoading();
 
         const result = await TimelineEngine.load(CURRENT_TIMELINE);
 
