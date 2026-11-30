@@ -104,6 +104,104 @@ window.TimelineEngine = {
 
 
     /* =====================================
+       USER AUTHENTICATION
+    ===================================== */
+
+    async getCurrentUser() {
+
+        if (!window.supabaseClient) {
+            return null;
+        }
+
+        const { data, error } =
+            await window.supabaseClient.auth.getUser();
+
+        if (error) {
+            throw error;
+        }
+
+        return data.user || null;
+    },
+
+
+    /* =====================================
+       GET USER TIMELINE PROGRESS
+    ===================================== */
+
+    async getUserProgress(eventIds) {
+
+        const user = await this.getCurrentUser();
+
+        if (!user || !eventIds.length) {
+            return {};
+        }
+
+        const ids = eventIds.map(Number);
+
+        const { data, error } = await window.supabaseClient
+            .from("user_timeline_progress")
+            .select("event_id, status")
+            .eq("user_id", user.id)
+            .in("event_id", ids);
+
+        if (error) {
+            throw error;
+        }
+
+        const progress = {};
+
+        (data || []).forEach(entry => {
+            progress[String(entry.event_id)] = entry.status;
+        });
+
+        return progress;
+    },
+
+
+    /* =====================================
+       UPDATE USER TIMELINE PROGRESS
+    ===================================== */
+
+    async setEventProgress(eventId, status) {
+
+        const user = await this.getCurrentUser();
+
+        if (!user) {
+            throw new Error("You must be signed in to track progress.");
+        }
+
+        const allowedStatuses = [
+            "unwatched",
+            "watching",
+            "watched"
+        ];
+
+        if (!allowedStatuses.includes(status)) {
+            throw new Error("Invalid viewing progress status.");
+        }
+
+        const { error } = await window.supabaseClient
+            .from("user_timeline_progress")
+            .upsert(
+                {
+                    user_id: user.id,
+                    event_id: Number(eventId),
+                    status: status,
+                    updated_at: new Date().toISOString()
+                },
+                {
+                    onConflict: "user_id,event_id"
+                }
+            );
+
+        if (error) {
+            throw error;
+        }
+
+        return status;
+    },
+
+    /* =====================================
        NORMALISE EVENT DATA
     ===================================== */
 
