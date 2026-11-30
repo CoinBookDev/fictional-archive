@@ -14,6 +14,9 @@ const CURRENT_TIMELINE = "mcu";
 let timelineData = [];
 let currentTimeline = null;
 
+let currentUser = null;
+let eventProgress = {};
+
 let currentOrder = "chronological";
 let currentType = "all";
 let enabledStatuses = new Set(["published", "future"]);
@@ -53,6 +56,14 @@ async function loadTimeline() {
 
         currentTimeline = result.timeline;
         timelineData = result.events;
+
+       currentUser = await TimelineEngine.getCurrentUser();
+
+         eventProgress = currentUser
+             ? await TimelineEngine.getUserProgress(
+                 timelineData.map(event => event.id)
+             )
+             : {};
 
         databaseStatus.textContent = "CONNECTED";
 
@@ -199,6 +210,98 @@ function getTypeLabel(type) {
 
 
 /* =========================================
+   VIEWING PROGRESS CONTROL
+========================================= */
+
+function createProgressControl(event) {
+
+    const container = document.createElement("div");
+
+    container.className = "event-progress";
+
+    if (!currentUser) {
+
+        const link = document.createElement("a");
+
+        link.href = "../../account/login/";
+        link.className = "progress-login-link";
+        link.textContent = "SIGN IN TO TRACK";
+
+        container.appendChild(link);
+
+        return container;
+    }
+
+    const label = document.createElement("label");
+
+    label.textContent = "YOUR PROGRESS";
+
+    const select = document.createElement("select");
+
+    select.className = "progress-select";
+
+    const options = [
+        { value: "unwatched", label: "Unwatched" },
+        { value: "watching", label: "Watching" },
+        { value: "watched", label: "Watched" }
+    ];
+
+    options.forEach(option => {
+
+        const element = document.createElement("option");
+
+        element.value = option.value;
+        element.textContent = option.label;
+
+        select.appendChild(element);
+
+    });
+
+    select.value = eventProgress[event.id] || "unwatched";
+
+    select.addEventListener("change", async () => {
+
+        const newStatus = select.value;
+
+        select.disabled = true;
+
+        try {
+
+            await TimelineEngine.setEventProgress(
+                event.id,
+                newStatus
+            );
+
+            eventProgress[event.id] = newStatus;
+
+            container.dataset.status = newStatus;
+
+        } catch (error) {
+
+            console.error("Progress update failed:", error);
+
+            select.value = eventProgress[event.id] || "unwatched";
+
+            alert("Unable to save viewing progress. Please try again.");
+
+        } finally {
+
+            select.disabled = false;
+
+        }
+
+    });
+
+    container.dataset.status = select.value;
+
+    container.appendChild(label);
+    container.appendChild(select);
+
+    return container;
+
+}
+
+/* =========================================
    CREATE EVENT
 ========================================= */
 
@@ -251,6 +354,8 @@ function createTimelineEvent(event, index) {
 
     element.querySelector(".event-card").addEventListener("click", () => {
         openEvent(event.id);
+
+   element.appendChild(createProgressControl(event));
     });
 
     return element;
