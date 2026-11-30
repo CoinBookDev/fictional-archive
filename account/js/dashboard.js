@@ -40,15 +40,15 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
 
-    const displayName =
-        profile?.display_name ||
-        user.user_metadata?.display_name ||
-        user.email.split("@")[0];
-
     const username =
         profile?.username ||
         user.user_metadata?.username ||
-        "user";
+        user.email.split("@")[0];
+    
+    const displayName =
+        profile?.display_name ||
+        user.user_metadata?.display_name ||
+        username;
 
 
     document.getElementById("displayName").textContent = displayName;
