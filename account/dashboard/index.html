@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>My Account | Fictional Archive</title>
+
+    <link rel="stylesheet" href="../../css/style.css">
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+
+<body>
+
+<div class="account-dashboard">
+
+    <header class="dashboard-header">
+
+        <a href="../../index.html" class="account-brand">
+            <span class="brand-symbol">F</span>
+            <span>
+                <strong>FICTIONAL</strong>
+                <small>ARCHIVE</small>
+            </span>
+        </a>
+
+        <nav class="dashboard-nav">
+            <a href="../../index.html">Archive</a>
+            <button id="logoutButton" class="dashboard-logout">
+                Sign Out
+            </button>
+        </nav>
+
+    </header>
+
+
+    <main class="dashboard-main">
+
+        <section class="dashboard-welcome">
+            <span class="dashboard-eyebrow">PERSONAL ARCHIVE</span>
+
+            <h1>Welcome back, <span id="displayName">User</span>.</h1>
+
+            <p>Your personal archive overview.</p>
+        </section>
+
+
+        <section class="dashboard-stats">
+
+            <article class="dashboard-stat">
+                <span class="stat-icon">◈</span>
+                <span class="stat-label">FILMS & SERIES WATCHED</span>
+                <strong id="watchedCount">0</strong>
+                <small>Completed entries</small>
+            </article>
+
+            <article class="dashboard-stat">
+                <span class="stat-icon">◷</span>
+                <span class="stat-label">CURRENTLY WATCHING</span>
+                <strong id="watchingCount">0</strong>
+                <small>Entries in progress</small>
+            </article>
+
+            <article class="dashboard-stat">
+                <span class="stat-icon">⌑</span>
+                <span class="stat-label">TRACKED ENTRIES</span>
+                <strong id="trackedCount">0</strong>
+                <small>Total tracked entries</small>
+            </article>
+
+        </section>
+
+
+        <section class="dashboard-section">
+
+            <div class="dashboard-section-heading">
+                <div>
+                    <span class="dashboard-eyebrow">YOUR ACCOUNT</span>
+                    <h2>Account Information</h2>
+                </div>
+            </div>
+
+            <div class="dashboard-profile">
+
+                <div class="profile-avatar" id="profileAvatar">
+                    U
+                </div>
+
+                <div class="profile-details">
+                    <h3 id="profileName">Loading...</h3>
+                    <p id="profileUsername">@username</p>
+                    <p id="profileEmail">Loading email...</p>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <section class="dashboard-section">
+
+            <div class="dashboard-section-heading">
+                <div>
+                    <span class="dashboard-eyebrow">QUICK ACCESS</span>
+                    <h2>Explore Your Account</h2>
+                </div>
+            </div>
+
+            <div class="dashboard-links">
+
+                <a href="#" class="dashboard-link disabled-link">
+                    <span>01</span>
+                    <div>
+                        <strong>Viewing Progress</strong>
+                        <small>Track your films and series</small>
+                    </div>
+                    <span class="link-arrow">→</span>
+                </a>
+
+                <a href="#" class="dashboard-link disabled-link">
+                    <span>02</span>
+                    <div>
+                        <strong>Watchlist</strong>
+                        <small>Keep track of what to watch</small>
+                    </div>
+                    <span class="link-arrow">→</span>
+                </a>
+
+                <a href="#" class="dashboard-link disabled-link">
+                    <span>03</span>
+                    <div>
+                        <strong>Spoiler Protection</strong>
+                        <small>Control what information you see</small>
+                    </div>
+                    <span class="link-arrow">→</span>
+                </a>
+
+                <a href="#" class="dashboard-link disabled-link">
+                    <span>04</span>
+                    <div>
+                        <strong>Account Settings</strong>
+                        <small>Manage your personal information</small>
+                    </div>
+                    <span class="link-arrow">→</span>
+                </a>
+
+            </div>
+
+        </section>
+
+        <p id="dashboardMessage" class="dashboard-message"></p>
+
+    </main>
+
+</div>
+
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="../../js/supabase.js"></script>
+<script src="../js/dashboard.js"></script>
+
+</body>
+</html>
