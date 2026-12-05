@@ -352,11 +352,12 @@ function createTimelineEvent(event, index) {
     element.querySelector(".event-year").textContent =
         formatYear(event);
 
-    element.querySelector(".event-card").addEventListener("click", () => {
-        openEvent(event.id);
+element.querySelector(".event-card").addEventListener("click", () => {
+    openEvent(event.id);
+});
 
-   element.appendChild(createProgressControl(event));
-    });
+// Add viewing progress control
+element.appendChild(createProgressControl(event));
 
     return element;
 
