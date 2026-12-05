@@ -77,7 +77,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     );
 
                     setTimeout(() => {
-                        window.location.href = "../../index.html";
+                        window.location.href = "/fictional-archive/account/dashboard/";
                     }, 1500);
 
                 } else {
@@ -141,7 +141,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 );
 
                 setTimeout(() => {
-                    window.location.href = "../../index.html";
+                    window.location.href = "/fictional-archive/account/dashboard/";
                 }, 1000);
 
             } catch (error) {
