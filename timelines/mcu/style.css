@@ -1362,3 +1362,104 @@
     }
 
 }
+
+/* =========================================
+   VIEWING PROGRESS CONTROLS
+========================================= */
+
+.event-progress {
+    position: absolute;
+    left: 0;
+    width: 175px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 8px 10px;
+    background: #121923;
+    border: 1px solid #303b49;
+    border-radius: 5px;
+    z-index: 3;
+}
+
+.timeline-event.above .event-progress {
+    top: 125px;
+}
+
+.timeline-event.below .event-progress {
+    bottom: 125px;
+}
+
+.event-progress label {
+    color: #929baa;
+    font-size: 8px;
+    letter-spacing: 1px;
+    font-weight: 700;
+}
+
+.progress-select {
+    width: 100%;
+    padding: 6px 8px;
+    background: #1b2532;
+    border: 1px solid #394658;
+    border-radius: 4px;
+    color: #e8e9ec;
+    font-family: inherit;
+    font-size: 10px;
+    cursor: pointer;
+}
+
+.progress-select:focus {
+    outline: 1px solid #c5a46d;
+}
+
+.progress-select:disabled {
+    opacity: 0.5;
+    cursor: wait;
+}
+
+.progress-login-link {
+    color: #c5a46d;
+    font-size: 9px;
+    text-decoration: none;
+    letter-spacing: 0.7px;
+}
+
+.progress-login-link:hover {
+    color: #ead5ad;
+}
+
+/* =========================================
+   TIMELINE FILTER REFINEMENTS
+========================================= */
+
+.timeline-filters {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.filter-group {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 7px;
+}
+
+.filter-group .filter-label {
+    margin-right: 5px;
+}
+
+.filter-group button {
+    white-space: nowrap;
+}
+
+@media (max-width: 700px) {
+    .filter-group {
+        width: 100%;
+    }
+
+    .timeline-count {
+        margin-left: 0;
+    }
+}
