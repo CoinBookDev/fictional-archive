@@ -59,8 +59,25 @@ document.addEventListener("DOMContentLoaded", async () => {
     document.getElementById("profileEmail").textContent =
         user.email;
 
-    document.getElementById("profileAvatar").textContent =
+const profileAvatar = document.getElementById("profileAvatar");
+
+if (profile?.avatar_url) {
+
+    profileAvatar.innerHTML = "";
+
+    const image = document.createElement("img");
+
+    image.src = profile.avatar_url;
+    image.alt = "Profile picture";
+
+    profileAvatar.appendChild(image);
+
+} else {
+
+    profileAvatar.textContent =
         displayName.charAt(0).toUpperCase();
+
+}
 
 
     // =====================================
