@@ -157,50 +157,82 @@ window.TimelineEngine = {
         return progress;
     },
 
+/* =====================================
+   GET ALL USER PROGRESS
+===================================== */
 
+async getAllUserProgress() {
+
+    const user = await this.getCurrentUser();
+
+    if (!user) {
+        return [];
+    }
+
+    const { data, error } = await window.supabaseClient
+        .from("user_timeline_progress")
+        .select("event_id, status, updated_at")
+        .eq("user_id", user.id)
+        .order("updated_at", { ascending: false });
+
+    if (error) {
+        throw error;
+    }
+
+    return data || [];
+},
     /* =====================================
        UPDATE USER TIMELINE PROGRESS
     ===================================== */
 
-    async setEventProgress(eventId, status) {
+  /* =====================================
+   UPDATE USER TIMELINE PROGRESS
+===================================== */
 
-        const user = await this.getCurrentUser();
+async setEventProgress(eventId, status) {
 
-        if (!user) {
-            throw new Error("You must be signed in to track progress.");
-        }
+    const user = await this.getCurrentUser();
 
-        const allowedStatuses = [
-            "unwatched",
-            "watching",
-            "watched"
-        ];
+    if (!user) {
+        throw new Error("You must be signed in to track progress.");
+    }
 
-        if (!allowedStatuses.includes(status)) {
-            throw new Error("Invalid viewing progress status.");
-        }
+    const allowedStatuses = [
+        "unwatched",
+        "watching",
+        "watched"
+    ];
 
-        const { error } = await window.supabaseClient
-            .from("user_timeline_progress")
-            .upsert(
-                {
-                    user_id: user.id,
-                    event_id: Number(eventId),
-                    status: status,
-                    updated_at: new Date().toISOString()
-                },
-                {
-                    onConflict: "user_id,event_id"
-                }
-            );
+    if (!allowedStatuses.includes(status)) {
+        throw new Error("Invalid viewing progress status.");
+    }
 
-        if (error) {
-            throw error;
-        }
+    const numericEventId = Number(eventId);
 
-        return status;
-    },
+    if (!Number.isSafeInteger(numericEventId) || numericEventId <= 0) {
+        throw new Error("Invalid event ID.");
+    }
 
+    const { error } = await window.supabaseClient
+        .from("user_timeline_progress")
+        .upsert(
+            {
+                user_id: user.id,
+                event_id: numericEventId,
+                status: status,
+                updated_at: new Date().toISOString()
+            },
+            {
+                onConflict: "user_id,event_id"
+            }
+        );
+
+    if (error) {
+        throw error;
+    }
+
+    return status;
+},
     /* =====================================
        NORMALISE EVENT DATA
     ===================================== */
