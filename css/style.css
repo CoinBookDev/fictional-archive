@@ -398,8 +398,7 @@ a {
 
 .directory-count {
     color: var(--text-muted);
-    font-size: 11px;
-    margin-bottom: 18px;
+    font-size: 11px;    margin-bottom: 18px;
 }
 
 .directory-card {
@@ -1531,4 +1530,84 @@ a {
     margin-top: 12px;
 
     border-bottom: 1px solid rgba(197, 164, 109, 0.25);
+}
+
+/* =========================================
+   CHARACTER FILTERS
+========================================= */
+
+.character-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 18px 0 28px;
+}
+
+.character-filters select {
+    min-width: 165px;
+    flex: 1;
+
+    padding: 12px 14px;
+
+    background: #151b25;
+    color: #e8e8e8;
+
+    border: 1px solid #252e3b;
+    border-radius: 6px;
+
+    font-family: inherit;
+    font-size: 12px;
+    letter-spacing: 0.5px;
+
+    cursor: pointer;
+    outline: none;
+}
+
+.character-filters select:focus {
+    border-color: #c5a46d;
+}
+
+.character-filters select option {
+    background: #151b25;
+    color: #e8e8e8;
+}
+
+#resetFilters {
+    padding: 12px 18px;
+
+    background: transparent;
+    color: #c5a46d;
+
+    border: 1px solid #c5a46d;
+    border-radius: 6px;
+
+    font-family: inherit;
+    font-size: 11px;
+    letter-spacing: 1px;
+
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+#resetFilters:hover {
+    background: #c5a46d;
+    color: #0b0e13;
+}
+
+@media (max-width: 700px) {
+
+    .character-filters {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .character-filters select {
+        min-width: 0;
+        width: 100%;
+    }
+
+    #resetFilters {
+        grid-column: 1 / -1;
+    }
+
 }
