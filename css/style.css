@@ -1513,3 +1513,22 @@ a {
 .toggle-switch input:checked + .toggle-slider::before {
     transform: translateX(16px);
 }
+
+/* =========================================
+   CHARACTER ALPHABETICAL HEADINGS
+========================================= */
+
+.character-letter-heading {
+    grid-column: 1 / -1;
+
+    font-family: 'Playfair Display', serif;
+    font-size: 26px;
+    font-weight: 600;
+
+    color: #c5a46d;
+
+    padding: 18px 0 10px;
+    margin-top: 12px;
+
+    border-bottom: 1px solid rgba(197, 164, 109, 0.25);
+}
