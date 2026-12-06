@@ -1,3 +1,4 @@
+
 const directory = document.getElementById("characterDirectory");
 const searchInput = document.getElementById("characterSearch");
 const characterCount = document.getElementById("characterCount");
@@ -6,6 +7,70 @@ const pagination = document.getElementById("characterPagination");
 let currentPage = 1;
 const pageSize = 50;
 let searchTerm = "";
+
+
+/* =========================================
+   NAME FORMATTING
+========================================= */
+
+// Convert "Octavius, Otto" into "Otto Octavius"
+
+function formatCharacterName(name) {
+
+    if (!name) return "Unknown Character";
+
+    const parts = name.split(",");
+
+    if (parts.length < 2) {
+        return name.trim();
+    }
+
+    const lastName = parts[0].trim();
+    const firstName = parts.slice(1).join(",").trim();
+
+    return `${firstName} ${lastName}`;
+}
+
+
+// Extract surname for alphabetical sorting
+
+function getCharacterSurname(name) {
+
+    if (!name) return "";
+
+    const parts = name.split(",");
+
+    if (parts.length >= 2) {
+        return parts[0].trim().toLowerCase();
+    }
+
+    const words = name.trim().split(/\s+/);
+
+    return words.length > 1
+        ? words[words.length - 1].toLowerCase()
+        : words[0].toLowerCase();
+}
+
+
+// Extract first name for secondary sorting
+
+function getCharacterFirstName(name) {
+
+    if (!name) return "";
+
+    const parts = name.split(",");
+
+    if (parts.length >= 2) {
+        return parts.slice(1).join(",").trim().toLowerCase();
+    }
+
+    return name.trim().split(/\s+/)[0].toLowerCase();
+}
+
+
+/* =========================================
+   LOAD CHARACTERS
+========================================= */
 
 async function loadCharacters() {
 
@@ -19,6 +84,7 @@ async function loadCharacters() {
             .select("*", { count: "exact" });
 
         // Search by name or alias
+
         if (searchTerm) {
 
             const safeSearch = searchTerm
@@ -32,22 +98,51 @@ async function loadCharacters() {
             }
         }
 
-        // Alphabetical sorting and pagination
-        const from = (currentPage - 1) * pageSize;
-        const to = from + pageSize - 1;
+        // Fetch all matching records for correct sorting
 
-        const { data, error, count } = await query
-            .order("name", { ascending: true })
-            .range(from, to);
+        const { data, error, count } = await query;
 
         if (error) {
             throw error;
         }
 
+        // Sort by surname, then first name
+
+        data.sort((a, b) => {
+
+            const surnameA = getCharacterSurname(a.name);
+            const surnameB = getCharacterSurname(b.name);
+
+            const surnameComparison = surnameA.localeCompare(
+                surnameB,
+                undefined,
+                { sensitivity: "base" }
+            );
+
+            if (surnameComparison !== 0) {
+                return surnameComparison;
+            }
+
+            return getCharacterFirstName(a.name).localeCompare(
+                getCharacterFirstName(b.name),
+                undefined,
+                { sensitivity: "base" }
+            );
+
+        });
+
         characterCount.textContent =
             `${count} CHARACTERS FOUND`;
 
-        renderCharacters(data);
+        // Apply pagination after sorting
+
+        const from = (currentPage - 1) * pageSize;
+        const paginatedCharacters = data.slice(
+            from,
+            from + pageSize
+        );
+
+        renderCharacters(paginatedCharacters);
 
         renderPagination(count);
 
@@ -61,6 +156,11 @@ async function loadCharacters() {
         console.error("CHARACTER ERROR:", error);
     }
 }
+
+
+/* =========================================
+   RENDER CHARACTERS
+========================================= */
 
 function renderCharacters(characters) {
 
@@ -87,7 +187,7 @@ function renderCharacters(characters) {
         type.textContent = "CHARACTER";
 
         const title = document.createElement("h3");
-        title.textContent = character.name;
+        title.textContent = formatCharacterName(character.name);
 
         const description = document.createElement("p");
         description.textContent =
@@ -104,6 +204,11 @@ function renderCharacters(characters) {
 
     });
 }
+
+
+/* =========================================
+   PAGINATION
+========================================= */
 
 function renderPagination(totalCharacters) {
 
@@ -168,15 +273,24 @@ function renderPagination(totalCharacters) {
     );
 }
 
+
+/* =========================================
+   SEARCH
+========================================= */
+
 searchInput.addEventListener("input", () => {
 
     searchTerm = searchInput.value.trim();
 
-    // Always return to first page after searching
     currentPage = 1;
 
     loadCharacters();
 
 });
+
+
+/* =========================================
+   INITIALISE
+========================================= */
 
 loadCharacters();
