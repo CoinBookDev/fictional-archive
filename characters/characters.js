@@ -162,6 +162,7 @@ async function loadCharacters() {
    RENDER CHARACTERS
 ========================================= */
 
+
 function renderCharacters(characters) {
 
     directory.innerHTML = "";
@@ -171,7 +172,25 @@ function renderCharacters(characters) {
         return;
     }
 
+    let currentLetter = "";
+
     characters.forEach(character => {
+
+        const surname = getCharacterSurname(character.name);
+        const letter = surname.charAt(0).toUpperCase();
+
+        // Add alphabetical heading when surname changes
+
+        if (letter !== currentLetter) {
+
+            currentLetter = letter;
+
+            const heading = document.createElement("div");
+            heading.className = "character-letter-heading";
+            heading.textContent = currentLetter;
+
+            directory.appendChild(heading);
+        }
 
         const card = document.createElement("div");
         card.className = "directory-card";
