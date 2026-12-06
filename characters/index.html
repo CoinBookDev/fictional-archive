@@ -85,15 +85,48 @@
                The characters.
             </p>
             
-            <div class="directory-controls">
-                <input
-                    type="text"
-                    id="characterSearch"
-                    placeholder="Search characters..."
-                >
 
-                <span id="characterCount">LOADING...</span>
-            </div>
+<div class="directory-controls">
+
+    <input
+        type="text"
+        id="characterSearch"
+        placeholder="Search characters..."
+    >
+
+    <span id="characterCount">LOADING...</span>
+
+</div>
+
+<div class="character-filters">
+
+    <select id="franchiseFilter">
+        <option value="">ALL FRANCHISES</option>
+    </select>
+
+    <select id="statusFilter">
+        <option value="">ALL STATUSES</option>
+    </select>
+
+    <select id="speciesFilter">
+        <option value="">ALL SPECIES</option>
+    </select>
+
+    <select id="earthFilter">
+        <option value="">ALL REALITIES</option>
+    </select>
+
+    <button id="resetFilters" type="button">
+        RESET FILTERS
+    </button>
+
+</div>
+
+<div id="characterDirectory" class="directory-grid">
+    <p>Loading characters...</p>
+</div>
+
+<div id="characterPagination" class="directory-pagination"></div>
 
             <div id="characterDirectory" class="directory-grid">
                 <p>Loading characters...</p>
