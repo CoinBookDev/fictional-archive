@@ -1,6 +1,7 @@
 
 /* =========================================
-   FICTIONAL ARCHIVE - CHARACTER PROFILE
+   FICTIONAL ARCHIVE
+   CHARACTER PROFILE SYSTEM
 ========================================= */
 
 const parameters = new URLSearchParams(window.location.search);
@@ -22,6 +23,31 @@ function displayValue(value) {
     return value;
 }
 
+/* FORMAT CHARACTER NAMES
+   Database: Odinson, Loki
+   Display:  Loki Odinson
+========================================= */
+
+function formatCharacterName(name) {
+    if (!name) {
+        return "-";
+    }
+
+    if (!name.includes(",")) {
+        return name;
+    }
+
+    const parts = name.split(",").map(part => part.trim());
+
+    const surname = parts[0];
+    const givenNames = parts.slice(1);
+
+    return [...givenNames, surname].join(" ");
+}
+
+/* FORMAT CHARACTER STATUS
+========================================= */
+
 function formatStatus(status) {
     if (!status) {
         return "Unknown status";
@@ -33,13 +59,34 @@ function formatStatus(status) {
 }
 
 /* =========================================
-   LOAD CHARACTER STATE HISTORY
+   SPOILER PROTECTION
 ========================================= */
 
-async function loadCharacterStateData(characterId) {
+function isSpoilerProtectionEnabled() {
+    return localStorage.getItem("fa_no_spoiler") === "true";
+}
+
+/* =========================================
+   LOAD CHARACTER STATE HISTORY
+
+   Each character incarnation has its own
+   independent status history.
+
+   With spoiler protection enabled:
+   Only watched events are revealed.
+
+   With spoiler protection disabled:
+   All recorded states are revealed.
+========================================= */
+
+async function loadCharacterStateData(
+    characterId,
+    spoilerProtectionEnabled
+) {
     const result = {
         main: {
             hasHistory: false,
+            hasHiddenInfo: false,
             status: null,
             description: null
         },
@@ -47,7 +94,7 @@ async function loadCharacterStateData(characterId) {
     };
 
     try {
-        /* FETCH ALL STATES */
+        /* FETCH CHARACTER STATES */
 
         const {
             data: states,
@@ -83,6 +130,7 @@ async function loadCharacterStateData(characterId) {
                 if (!result.versions.has(versionId)) {
                     result.versions.set(versionId, {
                         hasHistory: true,
+                        hasHiddenInfo: false,
                         status: null,
                         description: null
                     });
@@ -101,34 +149,30 @@ async function loadCharacterStateData(characterId) {
             console.warn("Could not retrieve current user:", userError);
         }
 
-        if (!user) {
-            return result;
-        }
-
         /* FETCH WATCHED EVENTS */
 
-        const {
-            data: progress,
-            error: progressError
-        } = await window.supabaseClient
-            .from("user_timeline_progress")
-            .select("event_id")
-            .eq("user_id", user.id)
-            .eq("status", "watched");
+        let watchedEventIds = new Set();
 
-        if (progressError) {
-            throw progressError;
+        if (user) {
+            const {
+                data: progress,
+                error: progressError
+            } = await window.supabaseClient
+                .from("user_timeline_progress")
+                .select("event_id")
+                .eq("user_id", user.id)
+                .eq("status", "watched");
+
+            if (progressError) {
+                throw progressError;
+            }
+
+            watchedEventIds = new Set(
+                (progress || []).map(item => String(item.event_id))
+            );
         }
 
-        const watchedEventIds = new Set(
-            (progress || []).map(item => String(item.event_id))
-        );
-
-        if (watchedEventIds.size === 0) {
-            return result;
-        }
-
-        /* FETCH EVENT CHRONOLOGY */
+        /* GET EVENT CHRONOLOGY */
 
         const eventIds = [
             ...new Set(states.map(state => state.timeline_event_id))
@@ -153,54 +197,64 @@ async function loadCharacterStateData(characterId) {
             ])
         );
 
-        /* FIND LATEST WATCHED STATE PER INCARNATION */
+        /* GROUP STATES BY CHARACTER INCARNATION */
 
-        const latestStates = new Map();
+        const groupedStates = new Map();
 
         states.forEach(state => {
-            const eventId = String(state.timeline_event_id);
-
-            if (!watchedEventIds.has(eventId)) {
-                return;
-            }
-
             const key = state.character_version_id === null
                 ? "main"
                 : String(state.character_version_id);
 
-            const sortValue = eventOrder.get(eventId) ?? 0;
-            const existing = latestStates.get(key);
-
-            if (!existing || sortValue >= existing.sortValue) {
-                latestStates.set(key, {
-                    status: state.status,
-                    description: state.description,
-                    sortValue
-                });
+            if (!groupedStates.has(key)) {
+                groupedStates.set(key, []);
             }
+
+            groupedStates.get(key).push(state);
         });
 
-        /* APPLY MAIN CHARACTER STATE */
+        /* FIND LATEST REVEALED STATE */
 
-        const mainState = latestStates.get("main");
+        groupedStates.forEach((group, key) => {
+            const hiddenStates = group.filter(state =>
+                !watchedEventIds.has(
+                    String(state.timeline_event_id)
+                )
+            );
 
-        if (mainState) {
-            result.main.status = mainState.status;
-            result.main.description = mainState.description;
-        }
+            const availableStates = spoilerProtectionEnabled
+                ? group.filter(state =>
+                    watchedEventIds.has(
+                        String(state.timeline_event_id)
+                    )
+                )
+                : group;
 
-        /* APPLY VERSION STATES */
+            const latestState = availableStates
+                .slice()
+                .sort((a, b) => {
+                    const orderA =
+                        eventOrder.get(String(a.timeline_event_id)) ?? 0;
 
-        latestStates.forEach((state, key) => {
-            if (key === "main") {
-                return;
-            }
+                    const orderB =
+                        eventOrder.get(String(b.timeline_event_id)) ?? 0;
 
-            result.versions.set(key, {
+                    return orderB - orderA;
+                })[0];
+
+            const stateData = {
                 hasHistory: true,
-                status: state.status,
-                description: state.description
-            });
+                hasHiddenInfo:
+                    spoilerProtectionEnabled && hiddenStates.length > 0,
+                status: latestState ? latestState.status : null,
+                description: latestState ? latestState.description : null
+            };
+
+            if (key === "main") {
+                result.main = stateData;
+            } else {
+                result.versions.set(key, stateData);
+            }
         });
 
     } catch (error) {
@@ -215,12 +269,20 @@ async function loadCharacterStateData(characterId) {
 ========================================= */
 
 async function loadCharacter() {
-    const characterName = document.getElementById("character-name");
-    const characterDescription = document.getElementById("character-description");
+    const characterName =
+        document.getElementById("character-name");
 
-    if (characterId === null || characterId === "") {
+    const characterDescription =
+        document.getElementById("character-description");
+
+    if (!characterName || !characterDescription) {
+        return;
+    }
+
+    if (!characterId) {
         characterName.textContent = "Character not found";
-        characterDescription.textContent = "No character ID was provided.";
+        characterDescription.textContent =
+            "No character ID was provided.";
         return;
     }
 
@@ -235,6 +297,7 @@ async function loadCharacter() {
 
         if (error || !character) {
             characterName.textContent = "Character not found";
+
             characterDescription.textContent =
                 error ? error.message : "This character does not exist.";
 
@@ -244,30 +307,49 @@ async function loadCharacter() {
 
         console.log("Character loaded:", character);
 
-        document.title = `${character.name} | Fictional Archive`;
+        /* FORMAT NAME */
 
-        /* LOAD DYNAMIC CHARACTER STATES */
+        const formattedName =
+            formatCharacterName(character.name);
+
+        document.title =
+            `${formattedName} | Fictional Archive`;
+
+        /* CHECK SPOILER SETTINGS */
+
+        const spoilerProtectionEnabled =
+            isSpoilerProtectionEnabled();
+
+        /* LOAD CHARACTER STATES */
 
         const characterStateData =
-            await loadCharacterStateData(character.id);
+            await loadCharacterStateData(
+                character.id,
+                spoilerProtectionEnabled
+            );
 
         /* CHARACTER HEADER */
 
-        characterName.textContent = character.name || "-";
+        characterName.textContent = formattedName;
 
         characterDescription.textContent =
             character.description || "No description available.";
 
-        /* CHARACTER INFORMATION */
+        /* CHARACTER STATUS */
 
-        const displayedCharacterStatus =
-            characterStateData.main.hasHistory
-                ? (
-                    characterStateData.main.status
-                        ? formatStatus(characterStateData.main.status)
-                        : "Not yet discovered"
-                )
-                : formatStatus(character.Status);
+        let displayedCharacterStatus;
+
+        if (characterStateData.main.hasHistory) {
+            displayedCharacterStatus =
+                characterStateData.main.status
+                    ? formatStatus(characterStateData.main.status)
+                    : "Not yet discovered";
+        } else {
+            displayedCharacterStatus =
+                formatStatus(character.Status);
+        }
+
+        /* CHARACTER INFORMATION */
 
         const characterFields = {
             "character-species": character.species,
@@ -289,6 +371,18 @@ async function loadCharacter() {
             }
         });
 
+        /* SPOILER INDICATOR */
+
+        const spoilerIndicator =
+            document.getElementById("spoiler-indicator");
+
+        if (spoilerIndicator) {
+            spoilerIndicator.hidden = !(
+                spoilerProtectionEnabled &&
+                characterStateData.main.hasHiddenInfo
+            );
+        }
+
         /* CHARACTER IMAGE */
 
         const characterImage =
@@ -307,7 +401,11 @@ async function loadCharacter() {
 
         /* LOAD CHARACTER VERSIONS */
 
-        await loadCharacterVersions(character.id, characterStateData);
+        await loadCharacterVersions(
+            character.id,
+            characterStateData,
+            spoilerProtectionEnabled
+        );
 
     } catch (error) {
         console.error("CHARACTER PAGE ERROR:", error);
@@ -323,7 +421,11 @@ async function loadCharacter() {
    LOAD CHARACTER VERSIONS
 ========================================= */
 
-async function loadCharacterVersions(characterId, characterStateData) {
+async function loadCharacterVersions(
+    characterId,
+    characterStateData,
+    spoilerProtectionEnabled
+) {
     const versionContainer =
         document.getElementById("characterVersions");
 
@@ -385,7 +487,9 @@ async function loadCharacterVersions(characterId, characterStateData) {
             const image = document.createElement("img");
 
             image.src = version.image_url;
-            image.alt = version.name || "Character version";
+            image.alt =
+                formatCharacterName(version.name);
+
             image.loading = "lazy";
 
             image.onerror = () => {
@@ -407,7 +511,8 @@ async function loadCharacterVersions(characterId, characterStateData) {
 
         const name = document.createElement("h3");
 
-        name.textContent = version.name || "Unnamed version";
+        name.textContent =
+            formatCharacterName(version.name);
 
         const universe = document.createElement("p");
 
@@ -415,6 +520,8 @@ async function loadCharacterVersions(characterId, characterStateData) {
 
         universe.textContent =
             version.universe || "Unknown universe";
+
+        /* VERSION STATUS */
 
         const status = document.createElement("span");
 
@@ -430,7 +537,8 @@ async function loadCharacterVersions(characterId, characterStateData) {
                 ? formatStatus(versionState.status)
                 : "Not yet discovered";
         } else {
-            displayedVersionStatus = formatStatus(version.status);
+            displayedVersionStatus =
+                formatStatus(version.status);
         }
 
         status.textContent = displayedVersionStatus;
@@ -442,9 +550,7 @@ async function loadCharacterVersions(characterId, characterStateData) {
         const arrow = document.createElement("span");
 
         arrow.className = "version-chevron";
-
         arrow.innerHTML = "&#9662;";
-
         arrow.setAttribute("aria-hidden", "true");
 
         toggle.append(imageWrapper, basicInfo, arrow);
@@ -454,7 +560,6 @@ async function loadCharacterVersions(characterId, characterStateData) {
         const details = document.createElement("div");
 
         details.className = "character-version-details";
-
         details.hidden = true;
 
         const detailsId = `version-details-${version.id}`;
@@ -465,12 +570,24 @@ async function loadCharacterVersions(characterId, characterStateData) {
 
         /* DESCRIPTION */
 
-        if (version.description) {
+        const hideDescription =
+            spoilerProtectionEnabled &&
+            versionState &&
+            versionState.hasHiddenInfo;
+
+        if (version.description && !hideDescription) {
             const description = document.createElement("p");
 
             description.className = "version-description";
-
             description.textContent = version.description;
+
+            details.appendChild(description);
+        } else if (hideDescription) {
+            const description = document.createElement("p");
+
+            description.className = "version-description";
+            description.textContent =
+                "This information is hidden by spoiler protection.";
 
             details.appendChild(description);
         }
@@ -505,13 +622,11 @@ async function loadCharacterVersions(characterId, characterStateData) {
             const fieldLabel = document.createElement("span");
 
             fieldLabel.className = "info-label";
-
             fieldLabel.textContent = label;
 
             const fieldValue = document.createElement("span");
 
             fieldValue.className = "info-value";
-
             fieldValue.textContent = displayValue(value);
 
             item.append(fieldLabel, fieldValue);
@@ -544,6 +659,24 @@ async function loadCharacterVersions(characterId, characterStateData) {
         versionContainer.appendChild(card);
     });
 }
+
+/* =========================================
+   SPOILER SETTING LISTENERS
+========================================= */
+
+/* UPDATE WHEN GLOBAL TOGGLE CHANGES */
+
+window.addEventListener("spoilerModeChanged", () => {
+    loadCharacter();
+});
+
+/* UPDATE WHEN SETTING CHANGES IN ANOTHER TAB */
+
+window.addEventListener("storage", event => {
+    if (event.key === "fa_no_spoiler") {
+        loadCharacter();
+    }
+});
 
 /* =========================================
    INITIALIZE
