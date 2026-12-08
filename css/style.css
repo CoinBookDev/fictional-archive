@@ -1611,3 +1611,26 @@ a {
     }
 
 }
+/* =========================================
+   SPOILER PROTECTION INDICATOR
+========================================= */
+
+.spoiler-indicator {
+    display: inline-block;
+    width: fit-content;
+    margin-top: 6px;
+    padding: 4px 8px;
+
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 1px;
+
+    color: #d6ad70;
+    background: rgba(197, 164, 109, 0.12);
+    border: 1px solid rgba(197, 164, 109, 0.3);
+    border-radius: 4px;
+}
+
+.spoiler-indicator[hidden] {
+    display: none;
+}
