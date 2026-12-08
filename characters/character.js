@@ -371,17 +371,14 @@ async function loadCharacter() {
             }
         });
 
-        /* SPOILER INDICATOR */
-
-        const spoilerIndicator =
-            document.getElementById("spoiler-indicator");
-
-        if (spoilerIndicator) {
-            spoilerIndicator.hidden = !(
-                spoilerProtectionEnabled &&
-                characterStateData.main.hasHiddenInfo
-            );
-        }
+         /* SPOILER INDICATOR */
+         
+         const spoilerIndicator =
+             document.getElementById("spoiler-indicator");
+         
+         if (spoilerIndicator) {
+             spoilerIndicator.hidden = true;
+         }
 
         /* CHARACTER IMAGE */
 
