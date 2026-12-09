@@ -1,23 +1,11 @@
-
 /* =========================================
    FICTIONAL ARCHIVE
    SHARED TIMELINE ENGINE
 ========================================= */
 
-
-/* =========================================
-   DATABASE ACCESS
-========================================= */
-
 window.TimelineEngine = {
 
-
-    /* =====================================
-       GET ONE TIMELINE
-    ===================================== */
-
     async getTimeline(slug) {
-
         if (!window.supabaseClient) {
             throw new Error("Supabase client unavailable.");
         }
@@ -28,24 +16,12 @@ window.TimelineEngine = {
             .eq("slug", slug)
             .maybeSingle();
 
-        if (error) {
-            throw error;
-        }
-
-        if (!data) {
-            throw new Error(`Timeline "${slug}" not found.`);
-        }
-
+        if (error) throw error;
+        if (!data) throw new Error(`Timeline "${slug}" not found.`);
         return data;
     },
 
-
-    /* =====================================
-       GET ALL PUBLISHED TIMELINES
-    ===================================== */
-
     async getAllTimelines() {
-
         if (!window.supabaseClient) {
             throw new Error("Supabase client unavailable.");
         }
@@ -55,20 +31,11 @@ window.TimelineEngine = {
             .select("*")
             .eq("status", "published");
 
-        if (error) {
-            throw error;
-        }
-
+        if (error) throw error;
         return data || [];
     },
 
-
-    /* =====================================
-       GET TIMELINE EVENTS
-    ===================================== */
-
     async getEvents(timelineId) {
-
         if (!window.supabaseClient) {
             throw new Error("Supabase client unavailable.");
         }
@@ -78,22 +45,12 @@ window.TimelineEngine = {
             .select("*")
             .eq("timeline_id", timelineId);
 
-        if (error) {
-            throw error;
-        }
-
+        if (error) throw error;
         return data || [];
     },
 
-
-    /* =====================================
-       LOAD TIMELINE
-    ===================================== */
-
     async load(slug) {
-
         const timeline = await this.getTimeline(slug);
-
         const events = await this.getEvents(timeline.id);
 
         return {
@@ -102,39 +59,20 @@ window.TimelineEngine = {
         };
     },
 
-
-    /* =====================================
-       USER AUTHENTICATION
-    ===================================== */
-
     async getCurrentUser() {
-
-        if (!window.supabaseClient) {
-            return null;
-        }
+        if (!window.supabaseClient) return null;
 
         const { data, error } =
             await window.supabaseClient.auth.getUser();
 
-        if (error) {
-            throw error;
-        }
-
+        if (error) throw error;
         return data.user || null;
     },
 
-
-    /* =====================================
-       GET USER TIMELINE PROGRESS
-    ===================================== */
-
     async getUserProgress(eventIds) {
-
         const user = await this.getCurrentUser();
 
-        if (!user || !eventIds.length) {
-            return {};
-        }
+        if (!user || !eventIds.length) return {};
 
         const ids = eventIds.map(Number);
 
@@ -144,12 +82,9 @@ window.TimelineEngine = {
             .eq("user_id", user.id)
             .in("event_id", ids);
 
-        if (error) {
-            throw error;
-        }
+        if (error) throw error;
 
         const progress = {};
-
         (data || []).forEach(entry => {
             progress[String(entry.event_id)] = entry.status;
         });
@@ -157,158 +92,169 @@ window.TimelineEngine = {
         return progress;
     },
 
-/* =====================================
-   GET ALL USER PROGRESS
-===================================== */
+    async getAllUserProgress() {
+        const user = await this.getCurrentUser();
+        if (!user) return [];
 
-async getAllUserProgress() {
+        const { data, error } = await window.supabaseClient
+            .from("user_timeline_progress")
+            .select("event_id, status, updated_at")
+            .eq("user_id", user.id)
+            .order("updated_at", { ascending: false });
 
-    const user = await this.getCurrentUser();
+        if (error) throw error;
+        return data || [];
+    },
 
-    if (!user) {
-        return [];
-    }
+    async setEventProgress(eventId, status) {
+        const user = await this.getCurrentUser();
 
-    const { data, error } = await window.supabaseClient
-        .from("user_timeline_progress")
-        .select("event_id, status, updated_at")
-        .eq("user_id", user.id)
-        .order("updated_at", { ascending: false });
+        if (!user) {
+            throw new Error("You must be signed in to track progress.");
+        }
 
-    if (error) {
-        throw error;
-    }
+        const allowedStatuses = ["unwatched", "watching", "watched"];
+        if (!allowedStatuses.includes(status)) {
+            throw new Error("Invalid viewing progress status.");
+        }
 
-    return data || [];
-},
-    /* =====================================
-       UPDATE USER TIMELINE PROGRESS
-    ===================================== */
+        const numericEventId = Number(eventId);
+        if (!Number.isSafeInteger(numericEventId) || numericEventId <= 0) {
+            throw new Error("Invalid event ID.");
+        }
 
-  /* =====================================
-   UPDATE USER TIMELINE PROGRESS
-===================================== */
+        const { error } = await window.supabaseClient
+            .from("user_timeline_progress")
+            .upsert(
+                {
+                    user_id: user.id,
+                    event_id: numericEventId,
+                    status,
+                    updated_at: new Date().toISOString()
+                },
+                { onConflict: "user_id,event_id" }
+            );
 
-async setEventProgress(eventId, status) {
-
-    const user = await this.getCurrentUser();
-
-    if (!user) {
-        throw new Error("You must be signed in to track progress.");
-    }
-
-    const allowedStatuses = [
-        "unwatched",
-        "watching",
-        "watched"
-    ];
-
-    if (!allowedStatuses.includes(status)) {
-        throw new Error("Invalid viewing progress status.");
-    }
-
-    const numericEventId = Number(eventId);
-
-    if (!Number.isSafeInteger(numericEventId) || numericEventId <= 0) {
-        throw new Error("Invalid event ID.");
-    }
-
-    const { error } = await window.supabaseClient
-        .from("user_timeline_progress")
-        .upsert(
-            {
-                user_id: user.id,
-                event_id: numericEventId,
-                status: status,
-                updated_at: new Date().toISOString()
-            },
-            {
-                onConflict: "user_id,event_id"
-            }
-        );
-
-    if (error) {
-        throw error;
-    }
-
-    return status;
-},
-    /* =====================================
-       NORMALISE EVENT DATA
-    ===================================== */
+        if (error) throw error;
+        return status;
+    },
 
     normalizeEvent(event) {
-
         const chronologySort = event.chronology_sort;
 
         return {
-
             id: String(event.id),
-
             title: event.title || "Untitled Record",
-
             type: event.event_type || "unknown",
-
-            description:
-                event.description || "No description available.",
-
-            chronologyLabel:
-                event.chronology_label || null,
-
+            description: event.description || "No description available.",
+            chronologyLabel: event.chronology_label || null,
             chronologySort:
                 chronologySort !== null &&
                 chronologySort !== undefined &&
                 Number.isFinite(Number(chronologySort))
                     ? Number(chronologySort)
                     : null,
-
             releaseDate: event.release_date || null,
-
             franchiseId: event.franchise_id ?? null,
-
             realityId: event.reality_id ?? null,
-
             entityId: event.entity_id ?? null,
-
             imageUrl: event.image_url || null,
+            status: event.status || "draft",
 
-            status: event.status || "draft"
-
+            // Episode grouping metadata
+            seriesId: event.series_id === null || event.series_id === undefined
+                ? null
+                : String(event.series_id),
+            seasonNumber: event.season_number === null || event.season_number === undefined
+                ? null
+                : Number(event.season_number),
+            episodeNumber: event.episode_number === null || event.episode_number === undefined
+                ? null
+                : Number(event.episode_number)
         };
     },
 
-
-    /* =====================================
-       CHRONOLOGICAL SORTING
-    ===================================== */
-
     sortChronologically(events) {
-
         return [...events].sort((a, b) => {
-
+            if (a.chronologySort === null && b.chronologySort === null) {
+                return Number(a.id) - Number(b.id);
+            }
             if (a.chronologySort === null) return 1;
             if (b.chronologySort === null) return -1;
-
             return a.chronologySort - b.chronologySort;
-
         });
     },
 
-
-    /* =====================================
-       RELEASE SORTING
-    ===================================== */
-
     sortByRelease(events) {
-
         return [...events].sort((a, b) => {
-
+            if (!a.releaseDate && !b.releaseDate) {
+                return Number(a.id) - Number(b.id);
+            }
             if (!a.releaseDate) return 1;
             if (!b.releaseDate) return -1;
-
             return a.releaseDate.localeCompare(b.releaseDate);
-
         });
+    },
+
+    /*
+       Converts a sorted event list into display items.
+       Only adjacent episodes from the same series and season,
+       with consecutive episode numbers, are grouped.
+       The original episode records remain untouched.
+    */
+    groupConsecutiveEpisodes(events) {
+        const items = [];
+        let index = 0;
+
+        while (index < events.length) {
+            const first = events[index];
+
+            if (
+                String(first.type).toLowerCase() !== "episode" ||
+                !first.seriesId ||
+                !Number.isInteger(first.seasonNumber) ||
+                !Number.isInteger(first.episodeNumber)
+            ) {
+                items.push({ kind: "event", event: first });
+                index++;
+                continue;
+            }
+
+            const episodes = [first];
+            let nextIndex = index + 1;
+
+            while (nextIndex < events.length) {
+                const previous = episodes[episodes.length - 1];
+                const candidate = events[nextIndex];
+
+                const isConsecutive =
+                    String(candidate.type).toLowerCase() === "episode" &&
+                    candidate.seriesId === first.seriesId &&
+                    candidate.seasonNumber === first.seasonNumber &&
+                    Number.isInteger(candidate.episodeNumber) &&
+                    candidate.episodeNumber === previous.episodeNumber + 1;
+
+                if (!isConsecutive) break;
+
+                episodes.push(candidate);
+                nextIndex++;
+            }
+
+            if (episodes.length >= 2) {
+                items.push({
+                    kind: "episode-group",
+                    seriesId: first.seriesId,
+                    seasonNumber: first.seasonNumber,
+                    episodes
+                });
+            } else {
+                items.push({ kind: "event", event: first });
+            }
+
+            index += episodes.length;
+        }
+
+        return items;
     }
 
 };
