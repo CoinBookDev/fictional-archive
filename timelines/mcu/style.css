@@ -1463,3 +1463,219 @@
         margin-left: 0;
     }
 }
+
+/* =========================================
+   EPISODE GROUPS
+========================================= */
+
+.episode-group-item {
+    z-index: 4;
+}
+
+.episode-group-item.group-expanded {
+    z-index: 20;
+}
+
+.episode-group-card {
+    display: block;
+    text-align: left;
+}
+
+.episode-group-card .event-status {
+    color: #8e83bd;
+    font-size: 8px;
+    letter-spacing: 1px;
+    margin-top: 5px;
+}
+
+.group-progress {
+    color: #c5a46d;
+    font-size: 8px;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    margin-top: 8px;
+}
+
+.group-progress-track {
+    width: 100%;
+    height: 3px;
+    margin-top: 6px;
+    overflow: hidden;
+    background: #303846;
+    border-radius: 99px;
+}
+
+.group-progress-fill {
+    display: block;
+    width: 0;
+    height: 100%;
+    background: #9b8bc5;
+    transition: width 180ms ease;
+}
+
+.group-expand-label {
+    display: block;
+    margin-top: 9px;
+    color: #a99a7e;
+    font-size: 8px;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+}
+
+.episode-group-dropdown {
+    position: absolute;
+    left: 185px;
+    top: 0;
+    width: 310px;
+    max-height: 340px;
+    overflow-y: auto;
+    padding: 12px;
+    background: #111720;
+    border: 1px solid #756344;
+    border-radius: 7px;
+    box-shadow: 0 16px 38px rgba(0, 0, 0, 0.42);
+    z-index: 30;
+    scrollbar-width: thin;
+    scrollbar-color: #5b4b34 #111720;
+    animation: episodeGroupOpen 160ms ease-out;
+}
+
+.timeline-event.below .episode-group-dropdown {
+    top: auto;
+    bottom: 0;
+}
+
+.episode-group-dropdown[hidden] {
+    display: none;
+}
+
+.episode-group-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 2px 2px 10px;
+    margin-bottom: 7px;
+    border-bottom: 1px solid #303b49;
+    color: #e8e9ec;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+}
+
+.episode-group-close {
+    flex: 0 0 24px;
+    width: 24px;
+    height: 24px;
+    border: 1px solid #394658;
+    border-radius: 4px;
+    background: #1b2532;
+    color: #d7dce4;
+    font-size: 17px;
+    cursor: pointer;
+}
+
+.episode-group-close:hover {
+    background: #293545;
+    border-color: #8e754b;
+}
+
+.episode-row {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 9px 2px;
+    border-bottom: 1px solid rgba(58, 72, 91, 0.55);
+}
+
+.episode-row:last-child {
+    border-bottom: 0;
+}
+
+.episode-row-info {
+    display: flex;
+    align-items: baseline;
+    gap: 9px;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #e8e9ec;
+    text-align: left;
+    cursor: pointer;
+}
+
+.episode-row-info:hover .episode-title {
+    color: #e6d2ad;
+}
+
+.episode-number {
+    flex: 0 0 28px;
+    color: #a99a7e;
+    font-size: 8px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+}
+
+.episode-title {
+    color: #dce1e8;
+    font-size: 10px;
+    line-height: 1.45;
+}
+
+.episode-row .event-progress {
+    position: static;
+    width: 100%;
+    padding: 6px 8px;
+    background: #151e29;
+    border-color: #293747;
+}
+
+.episode-row .event-progress label {
+    font-size: 7px;
+}
+
+.episode-row .progress-select {
+    padding: 5px 7px;
+    font-size: 9px;
+}
+
+.episode-row .progress-login-link {
+    display: inline-block;
+    padding: 3px 0;
+}
+
+.episode-row.selected .episode-title {
+    color: #e6d2ad;
+}
+
+@keyframes episodeGroupOpen {
+    from {
+        opacity: 0;
+        transform: translateY(5px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@media (max-width: 600px) {
+    .episode-group-dropdown {
+        left: 0;
+        top: 118px;
+        width: min(290px, calc(100vw - 90px));
+        max-height: 300px;
+    }
+
+    .timeline-event.below .episode-group-dropdown {
+        top: auto;
+        bottom: 118px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .episode-group-dropdown {
+        animation: none;
+    }
+}
