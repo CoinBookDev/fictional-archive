@@ -1,4 +1,3 @@
-
 /* =========================================
    FICTIONAL ARCHIVE
    MCU TIMELINE ENGINE
@@ -156,7 +155,8 @@ function getFilteredEvents() {
         const matchesType =
             currentType === "all" ||
             eventType === currentType ||
-            (currentType === "movie" && eventType === "film");
+            (currentType === "movie" && eventType === "film") ||
+            (currentType === "series" && eventType === "episode");
 
         // EVENT STATUS FILTER
 
@@ -199,6 +199,7 @@ function getTypeLabel(type) {
         movie: "FEATURE FILM",
         film: "FEATURE FILM",
         series: "TELEVISION SERIES",
+        episode: "TELEVISION EPISODE",
         short: "SHORT FILM",
         special: "SPECIAL PRESENTATION",
         event: "MAJOR HISTORICAL EVENT"
@@ -275,6 +276,7 @@ function createProgressControl(event) {
             eventProgress[event.id] = newStatus;
 
             container.dataset.status = newStatus;
+            refreshEpisodeGroupProgress();
 
         } catch (error) {
 
@@ -300,6 +302,153 @@ function createProgressControl(event) {
     return container;
 
 }
+
+/* =========================================
+   EPISODE GROUPING
+========================================= */
+
+function getTimelineItems(events) {
+    return TimelineEngine.groupConsecutiveEpisodes(events);
+}
+
+function getEpisodeGroupTitle(group) {
+    const series = timelineData.find(event => event.id === group.seriesId);
+    return series ? series.title : "Unknown Series";
+}
+
+function getGroupProgress(group) {
+    const watched = group.episodes.filter(
+        episode => eventProgress[episode.id] === "watched"
+    ).length;
+
+    return {
+        watched,
+        total: group.episodes.length,
+        percentage: group.episodes.length
+            ? (watched / group.episodes.length) * 100
+            : 0
+    };
+}
+
+function refreshEpisodeGroupProgress() {
+    document.querySelectorAll(".episode-group-item").forEach(element => {
+        const ids = JSON.parse(element.dataset.eventIds || "[]");
+        const watched = ids.filter(id => eventProgress[id] === "watched").length;
+        const total = ids.length;
+
+        const label = element.querySelector(".group-progress");
+        const fill = element.querySelector(".group-progress-fill");
+
+        if (label) label.textContent = `${watched}/${total} WATCHED`;
+        if (fill) fill.style.width = `${total ? (watched / total) * 100 : 0}%`;
+    });
+}
+
+function createEpisodeGroup(group, index) {
+    const position = index % 2 === 0 ? "above" : "below";
+    const element = document.createElement("article");
+    const title = getEpisodeGroupTitle(group);
+    const progress = getGroupProgress(group);
+    const eventIds = group.episodes.map(episode => episode.id);
+
+    element.className = `timeline-event episode-group-item ${position}`;
+    element.dataset.seriesId = group.seriesId;
+    element.dataset.seasonNumber = group.seasonNumber;
+
+    element.innerHTML = `
+        <div class="event-connector"></div>
+        <div class="event-node series-node"></div>
+
+        <div class="episode-group">
+            <button class="event-card episode-group-card" type="button"
+                    aria-expanded="false">
+                <div class="event-type">TELEVISION SERIES</div>
+                <div class="event-status">EPISODE GROUP</div>
+                <h3 class="group-title"></h3>
+                <div class="event-date"></div>
+                <div class="group-progress"></div>
+                <div class="group-progress-track">
+                    <span class="group-progress-fill"></span>
+                </div>
+                <span class="group-expand-label">VIEW EPISODES +</span>
+            </button>
+
+            <div class="episode-group-dropdown" hidden>
+                <div class="episode-group-heading">
+                    <span class="episode-group-name"></span>
+                    <button class="episode-group-close" type="button"
+                            aria-label="Collapse episode list">×</button>
+                </div>
+                <div class="episode-group-list"></div>
+            </div>
+        </div>
+
+        <div class="event-year"></div>
+    `;
+
+    const card = element.querySelector(".episode-group-card");
+    const dropdown = element.querySelector(".episode-group-dropdown");
+    const list = element.querySelector(".episode-group-list");
+
+    element.dataset.eventIds = JSON.stringify(eventIds);
+
+    element.querySelector(".group-title").textContent = title;
+    element.querySelector(".event-date").textContent =
+        `SEASON ${group.seasonNumber} · ${group.episodes.length} EPISODES`;
+    element.querySelector(".group-progress").textContent =
+        `${progress.watched}/${progress.total} WATCHED`;
+    element.querySelector(".group-progress-fill").style.width =
+        `${progress.percentage}%`;
+    element.querySelector(".episode-group-name").textContent =
+        `${title} · SEASON ${group.seasonNumber}`;
+    element.querySelector(".event-year").textContent =
+        formatYear(group.episodes[0]);
+
+    group.episodes.forEach(episode => {
+        const row = document.createElement("div");
+        row.className = "episode-row";
+        row.dataset.id = episode.id;
+
+        const info = document.createElement("button");
+        info.type = "button";
+        info.className = "episode-row-info";
+
+        const number = document.createElement("span");
+        number.className = "episode-number";
+        number.textContent = `E${String(episode.episodeNumber).padStart(2, "0")}`;
+
+        const name = document.createElement("span");
+        name.className = "episode-title";
+        name.textContent = episode.title;
+
+        info.append(number, name);
+        info.addEventListener("click", () => openEvent(episode.id));
+
+        row.appendChild(info);
+        row.appendChild(createProgressControl(episode));
+        list.appendChild(row);
+    });
+
+    function setExpanded(expanded) {
+        dropdown.hidden = !expanded;
+        card.setAttribute("aria-expanded", String(expanded));
+        element.classList.toggle("group-expanded", expanded);
+        element.querySelector(".group-expand-label").textContent =
+            expanded ? "HIDE EPISODES −" : "VIEW EPISODES +";
+    }
+
+    card.addEventListener("click", () => {
+        setExpanded(dropdown.hidden);
+    });
+
+    element.querySelector(".episode-group-close").addEventListener(
+        "click",
+        () => setExpanded(false)
+    );
+
+    return element;
+}
+
 
 /* =========================================
    CREATE EVENT
@@ -371,49 +520,46 @@ element.appendChild(createProgressControl(event));
 function renderTimeline() {
 
     const events = getFilteredEvents();
+    const items = getTimelineItems(events);
 
     timelineEvents.innerHTML = "";
 
-    if (events.length === 0) {
-
+    if (items.length === 0) {
         const message = document.createElement("div");
-
         message.className = "timeline-message";
         message.textContent = "NO RECORDS FOUND";
-
         timelineEvents.appendChild(message);
-
     }
 
-    events.forEach((event, index) => {
-
-        timelineEvents.appendChild(
-            createTimelineEvent(event, index)
-        );
-
+    items.forEach((item, index) => {
+        if (item.kind === "episode-group") {
+            timelineEvents.appendChild(createEpisodeGroup(item, index));
+        } else {
+            timelineEvents.appendChild(
+                createTimelineEvent(item.event, index)
+            );
+        }
     });
 
-    timelineCount.textContent = `${events.length} RECORDS`;
+    const groupedCount = items.filter(
+        item => item.kind === "episode-group"
+    ).length;
+
+    timelineCount.textContent =
+        `${events.length} RECORDS · ${groupedCount} EPISODE GROUPS`;
 
     // Close the panel only if its selected event is no longer visible.
-
-    if (selectedEvent &&
-        !events.some(event => event.id === selectedEvent)) {
-
+    if (selectedEvent && !events.some(event => event.id === selectedEvent)) {
         closePanel();
-
     }
 
     if (selectedEvent) {
-
-        const selectedNode = document.querySelector(
-            `.timeline-event[data-id="${selectedEvent}"]`
-        );
+        const selectedNode =
+            document.querySelector(`.timeline-event[data-id="${selectedEvent}"]`) ||
+            document.querySelector(`.episode-row[data-id="${selectedEvent}"]`);
 
         if (selectedNode) selectedNode.classList.add("selected");
-
     }
-
 }
 
 
@@ -429,13 +575,13 @@ function openEvent(id) {
 
     selectedEvent = event.id;
 
-    document.querySelectorAll(".timeline-event").forEach(node => {
+    document.querySelectorAll(".timeline-event, .episode-row").forEach(node => {
         node.classList.remove("selected");
     });
 
-    const selectedNode = document.querySelector(
-        `.timeline-event[data-id="${event.id}"]`
-    );
+    const selectedNode =
+        document.querySelector(`.timeline-event[data-id="${event.id}"]`) ||
+        document.querySelector(`.episode-row[data-id="${event.id}"]`);
 
     if (selectedNode) selectedNode.classList.add("selected");
 
@@ -532,7 +678,7 @@ function closePanel() {
     intelligencePanel.classList.remove("open");
     panelOverlay.classList.remove("open");
 
-    document.querySelectorAll(".timeline-event").forEach(node => {
+    document.querySelectorAll(".timeline-event, .episode-row").forEach(node => {
         node.classList.remove("selected");
     });
 
