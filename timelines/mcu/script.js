@@ -143,15 +143,12 @@ function getSortedEvents() {
 
 function getFilteredEvents() {
 
-    const events = getSortedEvents();
-
-    return events.filter(event => {
+    const events = getSortedEvents().filter(event => {
 
         const eventType = (event.type || "").toLowerCase();
         const eventStatus = (event.status || "draft").toLowerCase();
 
         // EVENT TYPE FILTER
-
         const matchesType =
             currentType === "all" ||
             eventType === currentType ||
@@ -159,10 +156,30 @@ function getFilteredEvents() {
             (currentType === "series" && eventType === "episode");
 
         // EVENT STATUS FILTER
-
         const matchesStatus = enabledStatuses.has(eventStatus);
 
         return matchesType && matchesStatus;
+
+    });
+
+    // IDENTIFY SERIES THAT HAVE VISIBLE EPISODES
+    const seriesWithEpisodes = new Set(
+        events
+            .filter(event =>
+                event.type.toLowerCase() === "episode" &&
+                event.seriesId
+            )
+            .map(event => event.seriesId)
+    );
+
+    // HIDE ORIGINAL SERIES RECORDS WHEN EPISODES EXIST
+    return events.filter(event => {
+
+        if (event.type.toLowerCase() === "series") {
+            return !seriesWithEpisodes.has(event.id);
+        }
+
+        return true;
 
     });
 
