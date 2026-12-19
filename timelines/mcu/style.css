@@ -1679,3 +1679,129 @@
         animation: none;
     }
 }
+/* =========================================
+   SUB-FRANCHISE FILTER
+========================================= */
+
+.sub-franchise-filter {
+    position: relative;
+}
+
+.sub-franchise-control {
+    position: relative;
+}
+
+.sub-franchise-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-width: 175px;
+    padding: 7px 12px;
+    background: #151c26;
+    border: 1px solid #2b3543;
+    border-radius: 5px;
+    color: #a7b0bd;
+    font-family: inherit;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.25px;
+    cursor: pointer;
+}
+
+.sub-franchise-toggle:hover,
+.sub-franchise-toggle[aria-expanded="true"] {
+    background: #202a37;
+    border-color: #756344;
+    color: #e6d2ad;
+}
+
+.dropdown-arrow {
+    color: #b7a17b;
+}
+
+.sub-franchise-dropdown {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    width: 240px;
+    max-height: 320px;
+    overflow-y: auto;
+    padding: 12px;
+    background: #111720;
+    border: 1px solid #756344;
+    border-radius: 6px;
+    box-shadow: 0 14px 35px rgba(0, 0, 0, 0.4);
+    z-index: 100;
+}
+
+.sub-franchise-dropdown[hidden] {
+    display: none;
+}
+
+.sub-franchise-dropdown-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-bottom: 10px;
+    margin-bottom: 8px;
+    border-bottom: 1px solid #303b49;
+    color: #a99a7e;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+.sub-franchise-dropdown-header button {
+    padding: 4px 7px;
+    background: transparent;
+    border: 1px solid #394658;
+    border-radius: 3px;
+    color: #c5a46d;
+    font-size: 8px;
+    cursor: pointer;
+}
+
+.sub-franchise-dropdown-header button:hover {
+    background: #293545;
+}
+
+.sub-franchise-option {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 8px 5px;
+    color: #dce1e8;
+    font-size: 11px;
+    cursor: pointer;
+    border-bottom: 1px solid rgba(58, 72, 91, 0.35);
+}
+
+.sub-franchise-option:last-child {
+    border-bottom: none;
+}
+
+.sub-franchise-option:hover {
+    color: #e6d2ad;
+    background: rgba(197, 164, 109, 0.05);
+}
+
+.sub-franchise-option input {
+    accent-color: #c5a46d;
+    cursor: pointer;
+}
+
+.sub-franchise-loading {
+    display: block;
+    padding: 12px 4px;
+    color: #929baa;
+    font-size: 9px;
+    letter-spacing: 0.5px;
+}
+
+@media (max-width: 600px) {
+    .sub-franchise-dropdown {
+        width: min(240px, calc(100vw - 50px));
+    }
+}
