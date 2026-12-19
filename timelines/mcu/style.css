@@ -1767,29 +1767,65 @@
     background: #293545;
 }
 
+/* =========================================
+   COLLAPSIBLE SUB-FRANCHISE GRID
+========================================= */
+
+.sub-franchise-options {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+}
+
 .sub-franchise-option {
     display: flex;
     align-items: center;
-    gap: 9px;
-    padding: 8px 5px;
-    color: #dce1e8;
-    font-size: 11px;
-    cursor: pointer;
-    border-bottom: 1px solid rgba(58, 72, 91, 0.35);
-}
+    gap: 10px;
 
-.sub-franchise-option:last-child {
-    border-bottom: none;
+    min-height: 42px;
+    padding: 10px 12px;
+
+    background: #151c26;
+    border: 1px solid #293443;
+    border-radius: 4px;
+
+    color: #cbd2dc;
+    font-size: 11px;
+
+    cursor: pointer;
+    transition: background 0.2s, border-color 0.2s;
 }
 
 .sub-franchise-option:hover {
+    background: #202a37;
+    border-color: #756344;
     color: #e6d2ad;
-    background: rgba(197, 164, 109, 0.05);
+}
+
+.sub-franchise-option:has(input:checked) {
+    background: rgba(197, 164, 109, 0.09);
+    border-color: #8d7958;
+    color: #e6d2ad;
 }
 
 .sub-franchise-option input {
     accent-color: #c5a46d;
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
     cursor: pointer;
+}
+
+@media (max-width: 900px) {
+    .sub-franchise-options {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    .sub-franchise-options {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
 }
 
 .sub-franchise-loading {
