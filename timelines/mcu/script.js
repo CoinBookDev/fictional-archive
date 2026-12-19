@@ -46,7 +46,7 @@ const zoomLabel = document.getElementById("zoomLabel");
 const subFranchiseToggle =
     document.getElementById("subFranchiseFilterToggle");
 
-const subFranchiseDropdown =
+const subFranchisePanel =
     document.getElementById("subFranchiseOptions");
 
 const subFranchiseCheckboxes =
@@ -54,7 +54,6 @@ const subFranchiseCheckboxes =
 
 const clearSubFranchiseFilters =
     document.getElementById("clearSubFranchiseFilters");
-
 /* =========================================
    LOAD DATABASE
 ========================================= */
@@ -874,20 +873,24 @@ function updateSubFranchiseLabel() {
 }
 
 
-// OPEN / CLOSE DROPDOWN
-if (subFranchiseToggle && subFranchiseDropdown) {
+/* =========================================
+   COLLAPSIBLE SUB-FRANCHISE GRID
+========================================= */
+
+// OPEN / CLOSE GRID
+if (subFranchiseToggle && subFranchisePanel) {
 
     subFranchiseToggle.addEventListener("click", () => {
 
-        const isOpen =
+        const isExpanded =
             subFranchiseToggle.getAttribute("aria-expanded") === "true";
 
         subFranchiseToggle.setAttribute(
             "aria-expanded",
-            String(!isOpen)
+            String(!isExpanded)
         );
 
-        subFranchiseDropdown.hidden = isOpen;
+        subFranchisePanel.hidden = isExpanded;
 
     });
 
@@ -909,7 +912,6 @@ if (clearSubFranchiseFilters) {
     });
 
 }
-
 
 // CLOSE DROPDOWN WHEN CLICKING OUTSIDE
 document.addEventListener("click", event => {
