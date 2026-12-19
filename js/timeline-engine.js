@@ -48,16 +48,84 @@ window.TimelineEngine = {
         if (error) throw error;
         return data || [];
     },
+async getSubFranchises(franchiseIds) {
+    if (!window.supabaseClient || !franchiseIds.length) {
+        return [];
+    }
 
-    async load(slug) {
-        const timeline = await this.getTimeline(slug);
-        const events = await this.getEvents(timeline.id);
+    const uniqueIds = [...new Set(
+        franchiseIds
+            .filter(id => id !== null && id !== undefined)
+            .map(Number)
+    )];
 
-        return {
-            timeline,
-            events: events.map(event => this.normalizeEvent(event))
-        };
-    },
+    if (!uniqueIds.length) return [];
+
+    const { data, error } = await window.supabaseClient
+        .from("sub_franchises")
+        .select("id, franchise_id, name, slug, description")
+        .in("franchise_id", uniqueIds)
+        .order("name");
+
+    if (error) throw error;
+
+    return data || [];
+},
+async load(slug) {
+    const timeline = await this.getTimeline(slug);
+    const rawEvents = await this.getEvents(timeline.id);
+
+    const eventIds = rawEvents.map(event => Number(event.id));
+
+    const franchiseIds = [
+        ...new Set(
+            rawEvents
+                .map(event => event.franchise_id)
+                .filter(id => id !== null && id !== undefined)
+                .map(Number)
+        )
+    ];
+
+    const subFranchises = await this.getSubFranchises(franchiseIds);
+
+    let eventSubFranchises = [];
+
+    if (eventIds.length) {
+        const { data, error } = await window.supabaseClient
+            .from("timeline_event_sub_franchises")
+            .select("event_id, sub_franchise_id")
+            .in("event_id", eventIds);
+
+        if (error) throw error;
+
+        eventSubFranchises = data || [];
+    }
+
+    const subFranchiseMap = {};
+
+    eventSubFranchises.forEach(entry => {
+        const eventId = String(entry.event_id);
+
+        if (!subFranchiseMap[eventId]) {
+            subFranchiseMap[eventId] = [];
+        }
+
+        subFranchiseMap[eventId].push(
+            String(entry.sub_franchise_id)
+        );
+    });
+
+    const events = rawEvents.map(event => ({
+        ...this.normalizeEvent(event),
+        subFranchiseIds: subFranchiseMap[String(event.id)] || []
+    }));
+
+    return {
+        timeline,
+        events,
+        subFranchises
+    };
+},
 
     async getCurrentUser() {
         if (!window.supabaseClient) return null;
