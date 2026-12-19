@@ -206,51 +206,64 @@
 
     </div>
 
-    <!-- SUB-FRANCHISE -->
-<div class="filter-group sub-franchise-filter">
+   <!-- SUB-FRANCHISE FILTER -->
+<section class="sub-franchise-section">
 
-    <span class="filter-label">SUB-FRANCHISE</span>
+    <button
+        type="button"
+        id="subFranchiseFilterToggle"
+        class="sub-franchise-bar"
+        aria-expanded="false"
+        aria-controls="subFranchiseOptions"
+    >
+        <span class="sub-franchise-bar-title">
+            SUB-FRANCHISES
+        </span>
 
-    <div class="sub-franchise-control">
-
-        <button
-            type="button"
-            id="subFranchiseFilterToggle"
-            class="sub-franchise-toggle"
-            aria-expanded="false"
-            aria-controls="subFranchiseOptions"
+        <span
+            id="subFranchiseSummary"
+            class="sub-franchise-summary"
         >
-            ALL SUB-FRANCHISES
-            <span class="dropdown-arrow">▾</span>
-        </button>
+            ALL CATEGORIES
+        </span>
 
-        <div
-            class="sub-franchise-dropdown"
-            id="subFranchiseOptions"
-            hidden
+        <span
+            class="sub-franchise-arrow"
+            aria-hidden="true"
         >
-            <div class="sub-franchise-dropdown-header">
-                <span>FILTER BY CATEGORY</span>
+            ▾
+        </span>
+    </button>
 
-                <button
-                    type="button"
-                    id="clearSubFranchiseFilters"
-                >
-                    CLEAR
-                </button>
-            </div>
+    <div
+        id="subFranchiseOptions"
+        class="sub-franchise-panel"
+        hidden
+    >
 
-            <div id="subFranchiseCheckboxes">
-                <span class="sub-franchise-loading">
-                    LOADING CATEGORIES...
-                </span>
-            </div>
+        <div class="sub-franchise-panel-header">
+            <span>FILTER BY SUB-FRANCHISE</span>
+
+            <button
+                type="button"
+                id="clearSubFranchiseFilters"
+            >
+                CLEAR SELECTION
+            </button>
+        </div>
+
+        <div id="subFranchiseCheckboxes"
+             class="sub-franchise-options">
+
+            <span class="sub-franchise-loading">
+                LOADING CATEGORIES...
+            </span>
 
         </div>
 
     </div>
 
-</div>
+</section>
 
     <span class="timeline-count" id="timelineCount">
     0 RECORDS
