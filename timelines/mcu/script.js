@@ -20,6 +20,9 @@ let currentOrder = "chronological";
 let currentType = "all";
 let enabledStatuses = new Set(["published", "future"]);
 
+let subFranchises = [];
+let enabledSubFranchises = new Set();
+
 let currentZoom = 1;
 let selectedEvent = null;
 
@@ -40,6 +43,17 @@ const panelContent = document.getElementById("panelContent");
 const databaseStatus = document.getElementById("databaseStatus");
 const zoomLabel = document.getElementById("zoomLabel");
 
+const subFranchiseToggle =
+    document.getElementById("subFranchiseFilterToggle");
+
+const subFranchiseDropdown =
+    document.getElementById("subFranchiseOptions");
+
+const subFranchiseCheckboxes =
+    document.getElementById("subFranchiseCheckboxes");
+
+const clearSubFranchiseFilters =
+    document.getElementById("clearSubFranchiseFilters");
 
 /* =========================================
    LOAD DATABASE
@@ -53,8 +67,11 @@ async function loadTimeline() {
 
         const result = await TimelineEngine.load(CURRENT_TIMELINE);
 
-        currentTimeline = result.timeline;
-        timelineData = result.events;
+      currentTimeline = result.timeline;
+      timelineData = result.events;
+      subFranchises = result.subFranchises || [];
+      
+      renderSubFranchiseOptions();
 
        currentUser = await TimelineEngine.getCurrentUser();
 
@@ -158,7 +175,16 @@ function getFilteredEvents() {
         // EVENT STATUS FILTER
         const matchesStatus = enabledStatuses.has(eventStatus);
 
-        return matchesType && matchesStatus;
+        // SUB-FRANCHISE FILTER
+        const matchesSubFranchise =
+            enabledSubFranchises.size === 0 ||
+            (event.subFranchiseIds || []).some(id =>
+                enabledSubFranchises.has(String(id))
+            );
+
+        return matchesType &&
+               matchesStatus &&
+               matchesSubFranchise;
 
     });
 
@@ -751,7 +777,157 @@ document.querySelectorAll(".view-button").forEach(button => {
 
 });
 
+/* =========================================
+   SUB-FRANCHISE FILTER
+========================================= */
 
+function renderSubFranchiseOptions() {
+
+    if (!subFranchiseCheckboxes) return;
+
+    subFranchiseCheckboxes.innerHTML = "";
+
+    if (!subFranchises.length) {
+
+        const message = document.createElement("span");
+        message.className = "sub-franchise-loading";
+        message.textContent = "NO CATEGORIES AVAILABLE";
+
+        subFranchiseCheckboxes.appendChild(message);
+        return;
+    }
+
+    subFranchises.forEach(category => {
+
+        const label = document.createElement("label");
+        label.className = "sub-franchise-option";
+
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.value = String(category.id);
+
+        checkbox.checked = enabledSubFranchises.has(
+            String(category.id)
+        );
+
+        const name = document.createElement("span");
+        name.textContent = category.name;
+
+        checkbox.addEventListener("change", () => {
+
+            const id = String(category.id);
+
+            if (checkbox.checked) {
+                enabledSubFranchises.add(id);
+            } else {
+                enabledSubFranchises.delete(id);
+            }
+
+            updateSubFranchiseLabel();
+            renderTimeline();
+
+            timelineViewport.scrollLeft = 0;
+
+        });
+
+        label.append(checkbox, name);
+        subFranchiseCheckboxes.appendChild(label);
+
+    });
+
+    updateSubFranchiseLabel();
+
+}
+
+
+function updateSubFranchiseLabel() {
+
+    if (!subFranchiseToggle) return;
+
+    const selectedCount = enabledSubFranchises.size;
+
+    if (selectedCount === 0) {
+
+        subFranchiseToggle.firstChild.textContent =
+            "ALL SUB-FRANCHISES ";
+
+    } else if (selectedCount === 1) {
+
+        const selectedId = [...enabledSubFranchises][0];
+
+        const selected = subFranchises.find(
+            category => String(category.id) === selectedId
+        );
+
+        subFranchiseToggle.firstChild.textContent =
+            `${selected ? selected.name.toUpperCase() : "1 SELECTED"} `;
+
+    } else {
+
+        subFranchiseToggle.firstChild.textContent =
+            `${selectedCount} SUB-FRANCHISES SELECTED `;
+
+    }
+
+}
+
+
+// OPEN / CLOSE DROPDOWN
+if (subFranchiseToggle && subFranchiseDropdown) {
+
+    subFranchiseToggle.addEventListener("click", () => {
+
+        const isOpen =
+            subFranchiseToggle.getAttribute("aria-expanded") === "true";
+
+        subFranchiseToggle.setAttribute(
+            "aria-expanded",
+            String(!isOpen)
+        );
+
+        subFranchiseDropdown.hidden = isOpen;
+
+    });
+
+}
+
+
+// CLEAR FILTERS
+if (clearSubFranchiseFilters) {
+
+    clearSubFranchiseFilters.addEventListener("click", () => {
+
+        enabledSubFranchises.clear();
+
+        renderSubFranchiseOptions();
+        renderTimeline();
+
+        timelineViewport.scrollLeft = 0;
+
+    });
+
+}
+
+
+// CLOSE DROPDOWN WHEN CLICKING OUTSIDE
+document.addEventListener("click", event => {
+
+    if (
+        subFranchiseToggle &&
+        subFranchiseDropdown &&
+        !event.target.closest(".sub-franchise-control")
+    ) {
+
+        subFranchiseDropdown.hidden = true;
+
+        subFranchiseToggle.setAttribute(
+            "aria-expanded",
+            "false"
+        );
+
+    }
+
+});
 /* =========================================
    EVENT TYPE FILTERS
 ========================================= */
