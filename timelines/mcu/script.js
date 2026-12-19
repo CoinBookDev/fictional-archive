@@ -842,14 +842,15 @@ function renderSubFranchiseOptions() {
 
 function updateSubFranchiseLabel() {
 
-    if (!subFranchiseToggle) return;
+    const summary = document.getElementById("subFranchiseSummary");
+
+    if (!summary) return;
 
     const selectedCount = enabledSubFranchises.size;
 
     if (selectedCount === 0) {
 
-        subFranchiseToggle.firstChild.textContent =
-            "ALL SUB-FRANCHISES ";
+        summary.textContent = "ALL CATEGORIES";
 
     } else if (selectedCount === 1) {
 
@@ -859,13 +860,14 @@ function updateSubFranchiseLabel() {
             category => String(category.id) === selectedId
         );
 
-        subFranchiseToggle.firstChild.textContent =
-            `${selected ? selected.name.toUpperCase() : "1 SELECTED"} `;
+        summary.textContent = selected
+            ? selected.name.toUpperCase()
+            : "1 CATEGORY SELECTED";
 
     } else {
 
-        subFranchiseToggle.firstChild.textContent =
-            `${selectedCount} SUB-FRANCHISES SELECTED `;
+        summary.textContent =
+            `${selectedCount} CATEGORIES SELECTED`;
 
     }
 
