@@ -206,6 +206,52 @@
 
     </div>
 
+    <!-- SUB-FRANCHISE -->
+<div class="filter-group sub-franchise-filter">
+
+    <span class="filter-label">SUB-FRANCHISE</span>
+
+    <div class="sub-franchise-control">
+
+        <button
+            type="button"
+            id="subFranchiseFilterToggle"
+            class="sub-franchise-toggle"
+            aria-expanded="false"
+            aria-controls="subFranchiseOptions"
+        >
+            ALL SUB-FRANCHISES
+            <span class="dropdown-arrow">▾</span>
+        </button>
+
+        <div
+            class="sub-franchise-dropdown"
+            id="subFranchiseOptions"
+            hidden
+        >
+            <div class="sub-franchise-dropdown-header">
+                <span>FILTER BY CATEGORY</span>
+
+                <button
+                    type="button"
+                    id="clearSubFranchiseFilters"
+                >
+                    CLEAR
+                </button>
+            </div>
+
+            <div id="subFranchiseCheckboxes">
+                <span class="sub-franchise-loading">
+                    LOADING CATEGORIES...
+                </span>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
     <span class="timeline-count" id="timelineCount">
     0 RECORDS
     </span>
