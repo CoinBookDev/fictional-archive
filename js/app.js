@@ -1060,55 +1060,43 @@ root.dataset.faActiveTheme = actualTheme;
     }
 
 
-/* =====================================
-   OPEN / CLOSE SETTINGS
-===================================== */
 
-function openSettings() {
-    settingsPanel.hidden = false;
-    document.body.classList.add("fa-settings-open");
+    /* =====================================
+       OPEN / CLOSE SETTINGS
+    ===================================== */
 
-    syncSettingsControls();
-    loadBackgrounds();
-}
+    function openSettings() {
+        settingsPanel.hidden = false;
+        document.body.classList.add("fa-settings-open");
 
-function closeSettings() {
-    settingsPanel.hidden = true;
-    document.body.classList.remove("fa-settings-open");
-}
-
-// Open settings from the account dropdown.
-const settingsLink = accountDropdown.querySelector(
-    'a[href$="/account/settings/"]'
-);
-
-if (settingsLink) {
-    settingsLink.addEventListener("click", event => {
-        event.preventDefault();
-        closeAccountMenu();
-        openSettings();
-    });
-}
-
-document.getElementById("faCloseSettings")
-    ?.addEventListener("click", closeSettings);
-
-document.getElementById("faDoneSettings")
-    ?.addEventListener("click", closeSettings);
-
-settingsPanel.addEventListener("click", event => {
-    if (event.target === settingsPanel) {
-        closeSettings();
-    }
-});
-
-document.getElementById("faResetSettings")
-    ?.addEventListener("click", () => {
-        settings = { ...DEFAULT_SETTINGS };
-
-        saveSettings();
         syncSettingsControls();
+        loadBackgrounds();
+    }
+
+    function closeSettings() {
+        settingsPanel.hidden = true;
+        document.body.classList.remove("fa-settings-open");
+    }
+
+    document.getElementById("faCloseSettings")
+        ?.addEventListener("click", closeSettings);
+
+    document.getElementById("faDoneSettings")
+        ?.addEventListener("click", closeSettings);
+
+    settingsPanel.addEventListener("click", event => {
+        if (event.target === settingsPanel) {
+            closeSettings();
+        }
     });
+
+    document.getElementById("faResetSettings")
+        ?.addEventListener("click", () => {
+            settings = { ...DEFAULT_SETTINGS };
+
+            saveSettings();
+            syncSettingsControls();
+        });
 
     /* =====================================
        ACCOUNT DROPDOWN
@@ -1123,6 +1111,21 @@ document.getElementById("faResetSettings")
     function closeAccountMenu() {
         accountDropdown.hidden = true;
         accountTrigger.setAttribute("aria-expanded", "false");
+    }
+
+    
+    // Open settings from the account dropdown.
+    const settingsLink = accountDropdown.querySelector(
+        'a[href$="/account/settings/"]'
+    );
+
+    if (settingsLink) {
+        settingsLink.addEventListener("click", event => {
+            event.preventDefault();
+
+            closeAccountMenu();
+            openSettings();
+        });
     }
 
     accountTrigger.addEventListener("click", () => {
