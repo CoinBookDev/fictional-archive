@@ -16,78 +16,87 @@
 
 <div id="app">
 
-    <aside class="sidebar">
+<aside class="sidebar" id="site-sidebar">
 
-        <div class="brand">
-            <div class="brand-symbol">F</div>
-            <div>
-                <h2>FICTIONAL</h2>
-                <span>ARCHIVE</span>
+    <div class="brand">
+        <div class="brand-symbol">F</div>
+        <div>
+            <h2>FICTIONAL</h2>
+            <span>ARCHIVE</span>
+        </div>
+    </div>
+
+    <div class="sidebar-settings">
+
+        <div class="nav-label">PREFERENCES</div>
+
+        <div class="spoiler-toggle-container">
+            <div class="spoiler-info">
+                <span class="spoiler-icon">🛡</span>
+                <div>
+                    <strong>No-Spoiler Mode</strong>
+                    <small id="spoiler-status">Disabled</small>
+                </div>
             </div>
+
+            <label class="toggle-switch">
+                <input type="checkbox" id="spoiler-toggle">
+                <span class="toggle-slider"></span>
+            </label>
         </div>
 
+    </div>
+        
         <div class="nav-label">MAIN MENU</div>
 
-        <nav>
-            <a href="../../index.html" class="nav-item">Overview</a>
-            <a href="../../pages/universes.html" class="nav-item">Universes</a>
-            <a href="../../pages/franchises.html" class="nav-item">Franchises</a>
-            <a href="../../pages/characters.html" class="nav-item">Characters</a>
-            <a href="../../pages/locations.html" class="nav-item">Locations</a>
-            <a href="../../pages/organisations.html" class="nav-item">Organisations</a>
-            <a href="../../pages/objects.html" class="nav-item">Objects & Artifacts</a>
-        </nav>
+    <nav>
+        <a href="/fictional-archive/" class="nav-item">Overview</a>
+        <a href="/fictional-archive/universes/" class="nav-item">Universes</a>
+        <a href="/fictional-archive/franchises/" class="nav-item">Franchises</a>
+        <a href="/fictional-archive/characters/" class="nav-item">Characters</a>
+        <a href="/fictional-archive/locations/" class="nav-item">Locations</a>
+        <a href="/fictional-archive/organisations/" class="nav-item">Organisations</a>
+        <a href="/fictional-archive/objects/" class="nav-item">Objects & Artifacts</a>
+    </nav>
 
-        <div class="nav-label">EXPLORE</div>
+    <div class="nav-label">EXPLORE</div>
 
-        <nav>
-            <a href="../index.html" class="nav-item active">Timelines</a>
-            <a href="../../pages/connections.html" class="nav-item">Connections</a>
-        </nav>
+    <nav>
+        <a href="/fictional-archive/timelines/" class="nav-item active">Timelines</a>
+        <a href="/fictional-archive/connections/" class="nav-item">Connections</a>
+        <a href="/fictional-archive/map/" class="nav-item">Earth Explorer</a>
+    </nav>
 
-        <div class="nav-label">ABOUT</div>
+    <div class="nav-label">ABOUT</div>
 
-        <nav>
-            <a href="../../pages/contact.html" class="nav-item">Contact</a>
-            <a href="../../pages/admin.html" class="nav-item">Admin</a>
-        </nav>
+    <nav>
+        <a href="/fictional-archive/contact/" class="nav-item">Contact</a>
+        <a href="/fictional-archive/admin/" class="nav-item">Admin</a>
+    </nav>
+    
+</aside>
 
-        <div class="sidebar-footer">
-            FICTIONAL ARCHIVE<br>
-            <span>DATABASE SYSTEM</span><br>
-            VERSION 1.0
-        </div>
-
-    </aside>
-
+<div class="sidebar-backdrop" id="sidebar-backdrop"></div>
 
     <main class="main-content timeline-main">
 
-        <header class="topbar">
+<header class="topbar">
 
-            <div class="breadcrumb">
-                ARCHIVE / EXPLORE / TIMELINES / MCU
-            </div>
+    <button class="mobile-menu-toggle"
+            id="mobile-menu-toggle"
+            aria-label="Open navigation"
+            aria-controls="site-sidebar"
+            aria-expanded="false">
+        ☰
+    </button>
 
- <div class="topbar-right">
+    <div class="breadcrumb">ARCHIVE / TIMELINES / MCU</div>
 
-    <div class="database-indicator">
-        DATABASE STATUS:
-        <span id="databaseStatus">CONNECTING</span>
+    <div class="topbar-right">
+        DATABASE STATUS: <span>INITIALISING</span>
     </div>
 
-    <div class="account-indicator" id="accountIndicator">
-
-        <a href="../../account/login/" id="accountLink">
-            SIGN IN
-        </a>
-
-    </div>
-
-</div>
-
-        </header>
-
+</header>
 
         <section class="timeline-header">
 
