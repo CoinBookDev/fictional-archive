@@ -1634,3 +1634,533 @@ a {
 .spoiler-indicator[hidden] {
     display: none;
 }
+
+/* =========================================
+   GLOBAL ACCOUNT MENU
+========================================= */
+
+.fa-account-container {
+    position: relative;
+    margin-left: auto;
+    flex-shrink: 0;
+    z-index: 100;
+}
+
+.fa-account-trigger {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 10px;
+
+    color: var(--text);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+
+    font-family: inherit;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.fa-account-trigger:hover {
+    border-color: var(--gold-muted);
+}
+
+.fa-account-avatar,
+.fa-account-fallback {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.fa-account-fallback {
+    display: grid;
+    place-items: center;
+    background: var(--surface-light);
+    color: var(--gold);
+    border: 1px solid var(--gold-muted);
+}
+
+.fa-account-fallback[hidden] {
+    display: none;
+}
+
+.fa-account-chevron {
+    color: var(--text-muted);
+}
+
+.fa-account-dropdown {
+    position: absolute;
+    top: calc(100% + 10px);
+    right: 0;
+
+    width: 245px;
+    padding: 10px;
+
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+
+    box-shadow: 0 15px 40px rgba(0,0,0,0.35);
+    z-index: 1100;
+}
+
+.fa-account-dropdown[hidden] {
+    display: none;
+}
+
+.fa-account-identity {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+}
+
+.fa-account-identity-avatar {
+    width: 42px;
+    height: 42px;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    border-radius: 50%;
+    background: var(--surface-light);
+    color: var(--gold);
+    font-size: 16px;
+}
+
+.fa-account-identity-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.fa-account-identity-info {
+    min-width: 0;
+}
+
+.fa-account-identity-info strong,
+.fa-account-identity-info small {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.fa-account-identity-info strong {
+    font-size: 12px;
+    color: var(--text);
+}
+
+.fa-account-identity-info small {
+    margin-top: 5px;
+    font-size: 10px;
+    color: var(--text-muted);
+}
+
+.fa-dropdown-divider {
+    height: 1px;
+    background: var(--border);
+    margin: 7px 0;
+}
+
+.fa-dropdown-item {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    padding: 11px 12px;
+
+    color: var(--text-muted);
+    background: transparent;
+    border: none;
+    border-radius: 5px;
+
+    font-family: inherit;
+    font-size: 12px;
+    text-align: left;
+    cursor: pointer;
+}
+
+.fa-dropdown-item span {
+    width: 17px;
+    color: var(--gold);
+    text-align: center;
+}
+
+.fa-dropdown-item:hover {
+    color: var(--text);
+    background: var(--surface-light);
+}
+
+.fa-signout:hover {
+    color: #e18b83;
+}
+
+
+/* =========================================
+   SETTINGS OVERLAY
+========================================= */
+
+.fa-settings-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 20px;
+
+    background: rgba(0,0,0,0.7);
+    backdrop-filter: blur(5px);
+}
+
+.fa-settings-overlay[hidden] {
+    display: none;
+}
+
+.fa-settings-panel {
+    width: min(100%, 520px);
+    max-height: min(85vh, 750px);
+    overflow-y: auto;
+
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+
+    box-shadow: 0 25px 80px rgba(0,0,0,0.45);
+}
+
+.fa-settings-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    padding: 25px 28px;
+
+    border-bottom: 1px solid var(--border);
+}
+
+.fa-settings-eyebrow {
+    color: var(--gold);
+    font-size: 9px;
+    letter-spacing: 2px;
+}
+
+.fa-settings-header h2 {
+    margin-top: 7px;
+    font-family: 'Playfair Display', serif;
+    font-size: 27px;
+    font-weight: 500;
+    color: var(--text);
+}
+
+.fa-settings-close {
+    width: 35px;
+    height: 35px;
+
+    color: var(--text-muted);
+    background: var(--surface-light);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+
+    font-size: 22px;
+}
+
+.fa-settings-content {
+    padding: 5px 28px;
+}
+
+.fa-setting-section {
+    padding: 23px 0;
+    border-bottom: 1px solid var(--border);
+}
+
+.fa-setting-section h3 {
+    color: var(--text);
+    font-size: 14px;
+    margin-bottom: 5px;
+}
+
+.fa-setting-section > p {
+    color: var(--text-muted);
+    font-size: 11px;
+    margin-bottom: 18px;
+}
+
+.fa-setting-label {
+    display: block;
+    margin-bottom: 8px;
+    color: var(--text-muted);
+    font-size: 11px;
+}
+
+.fa-setting-section select {
+    width: 100%;
+    padding: 11px 12px;
+
+    color: var(--text);
+    background: var(--background);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+
+    font-family: inherit;
+    font-size: 12px;
+}
+
+.fa-setting-section select:focus {
+    outline: none;
+    border-color: var(--gold);
+}
+
+.fa-setting-section select option {
+    background: var(--surface);
+    color: var(--text);
+}
+
+.fa-setting-toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-top: 22px;
+}
+
+.fa-setting-toggle-row strong,
+.fa-setting-toggle-row small {
+    display: block;
+}
+
+.fa-setting-toggle-row strong {
+    color: var(--text);
+    font-size: 12px;
+}
+
+.fa-setting-toggle-row small {
+    color: var(--text-muted);
+    font-size: 10px;
+    margin-top: 5px;
+}
+
+
+/* =========================================
+   SETTINGS SWITCH
+========================================= */
+
+.fa-switch {
+    position: relative;
+    width: 39px;
+    height: 22px;
+    flex-shrink: 0;
+}
+
+.fa-switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.fa-switch span {
+    position: absolute;
+    inset: 0;
+    background: #454b55;
+    border-radius: 20px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.fa-switch span::before {
+    content: "";
+    position: absolute;
+    left: 3px;
+    bottom: 3px;
+
+    width: 16px;
+    height: 16px;
+
+    background: white;
+    border-radius: 50%;
+    transition: 0.2s;
+}
+
+.fa-switch input:checked + span {
+    background: #8d744c;
+}
+
+.fa-switch input:checked + span::before {
+    transform: translateX(17px);
+}
+
+
+/* =========================================
+   SETTINGS FOOTER
+========================================= */
+
+.fa-settings-footer {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 18px 28px 24px;
+}
+
+.fa-settings-reset,
+.fa-settings-done {
+    padding: 11px 17px;
+    border-radius: 5px;
+    font-family: inherit;
+    font-size: 11px;
+    cursor: pointer;
+}
+
+.fa-settings-reset {
+    color: var(--text-muted);
+    background: transparent;
+    border: 1px solid var(--border);
+}
+
+.fa-settings-done {
+    color: #0b0e13;
+    background: var(--gold);
+    border: 1px solid var(--gold);
+    font-weight: 700;
+}
+
+
+/* =========================================
+   LIGHT THEME
+========================================= */
+
+:root[data-fa-active-theme="light"] {
+    --background: #f1f0ec;
+    --sidebar: #e8e6e0;
+    --surface: #ffffff;
+    --surface-light: #eeece6;
+
+    --gold: #987541;
+    --gold-muted: #a48b61;
+
+    --text: #25282d;
+    --text-muted: #6f747d;
+
+    --border: rgba(30, 35, 40, 0.12);
+}
+
+:root[data-fa-active-theme="light"] body {
+    background: var(--background);
+    color: var(--text);
+}
+
+:root[data-fa-active-theme="light"] .character-hero {
+    background: linear-gradient(120deg, #ffffff, #e8e6e0);
+}
+
+:root[data-fa-active-theme="light"] .character-heading h1,
+:root[data-fa-active-theme="light"] .character-info-item,
+:root[data-fa-active-theme="light"] .info-value {
+    color: var(--text);
+}
+
+:root[data-fa-active-theme="light"] .character-info-item {
+    background: rgba(0,0,0,0.025);
+    border-color: var(--border);
+}
+
+:root[data-fa-active-theme="light"] .character-heading p {
+    color: var(--text-muted);
+}
+
+
+/* =========================================
+   TEXT SIZE
+========================================= */
+
+:root[data-fa-text-size="small"] {
+    font-size: 14px;
+}
+
+:root[data-fa-text-size="medium"] {
+    font-size: 16px;
+}
+
+:root[data-fa-text-size="large"] {
+    font-size: 18px;
+}
+
+
+/* =========================================
+   INTERFACE DENSITY
+========================================= */
+
+:root[data-fa-density="compact"] .directory-card {
+    padding: 16px;
+    min-height: 160px;
+}
+
+:root[data-fa-density="compact"] .stat-card {
+    padding: 17px;
+}
+
+:root[data-fa-density="compact"] .nav-item {
+    padding-top: 9px;
+    padding-bottom: 9px;
+}
+
+
+/* =========================================
+   REDUCED MOTION
+========================================= */
+
+:root[data-fa-reduced-motion="true"] *,
+:root[data-fa-reduced-motion="true"] *::before,
+:root[data-fa-reduced-motion="true"] *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+}
+
+
+/* =========================================
+   MOBILE ACCOUNT MENU
+========================================= */
+
+@media (max-width: 600px) {
+
+    .fa-account-name {
+        display: none;
+    }
+
+    .fa-account-trigger {
+        padding: 5px;
+        gap: 5px;
+    }
+
+    .fa-account-dropdown {
+        right: 0;
+    }
+
+    .fa-settings-overlay {
+        padding: 10px;
+    }
+
+    .fa-settings-panel {
+        max-height: 90vh;
+    }
+
+    .fa-settings-header,
+    .fa-settings-content {
+        padding-left: 20px;
+        padding-right: 20px;
+    }
+
+    .fa-settings-footer {
+        padding-left: 20px;
+        padding-right: 20px;
+    }
+
+}
+
+
