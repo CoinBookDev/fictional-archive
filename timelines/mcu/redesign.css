@@ -1,0 +1,670 @@
+/* =========================================
+   FICTIONAL ARCHIVE
+   MCU TIMELINE REDESIGN
+========================================= */
+
+:root {
+    --category-film: #c5a46d;
+    --category-series: #8d83c7;
+    --category-short: #75ad91;
+    --category-special: #bd83c8;
+    --category-event: #d47770;
+    --category-one-shot: #d69a60;
+    --category-web-series: #64aebc;
+
+    --timeline-card-bg: #151c26;
+    --timeline-card-border: #303b49;
+    --timeline-card-text: #e8e9ec;
+    --timeline-card-muted: #929baa;
+}
+
+/* =========================================
+   GENERAL LAYOUT
+========================================= */
+
+.timeline-header h1 {
+    font-size: clamp(30px, 3vw, 40px);
+    letter-spacing: -1.2px;
+    font-weight: 600;
+}
+
+.timeline-header p {
+    max-width: 650px;
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+.timeline-workspace {
+    border-radius: 10px;
+}
+
+.timeline-toolbar,
+.timeline-filters {
+    background: rgba(255,255,255,0.012);
+}
+
+/* =========================================
+   CATEGORY FILTERS
+========================================= */
+
+.type-filter,
+.status-filter {
+    appearance: none;
+    padding: 8px 12px;
+    background: #151c26;
+    border: 1px solid #2b3543;
+    border-radius: 5px;
+    color: #a7b0bd;
+    font-family: inherit;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: .3px;
+    cursor: pointer;
+    transition: .18s ease;
+}
+
+.type-filter:hover,
+.status-filter:hover {
+    background: #202a37;
+    color: #f0f1f4;
+    border-color: #59677a;
+}
+
+.type-filter.active,
+.status-filter.active {
+    background: rgba(197,164,109,.12);
+    border-color: rgba(197,164,109,.58);
+    color: #e6d2ad;
+}
+
+/* Category-specific filter accents */
+
+.type-filter[data-type="movie"].active,
+.type-filter[data-type="film"].active {
+    color: var(--category-film);
+    border-color: var(--category-film);
+    background: rgba(197,164,109,.10);
+}
+
+.type-filter[data-type="series"].active {
+    color: var(--category-series);
+    border-color: var(--category-series);
+    background: rgba(141,131,199,.10);
+}
+
+.type-filter[data-type="short"].active {
+    color: var(--category-short);
+    border-color: var(--category-short);
+    background: rgba(117,173,145,.10);
+}
+
+.type-filter[data-type="special"].active {
+    color: var(--category-special);
+    border-color: var(--category-special);
+    background: rgba(189,131,200,.10);
+}
+
+/* =========================================
+   EVENT CARD STRUCTURE
+========================================= */
+
+.timeline-event {
+    flex: 0 0 225px;
+    width: 225px;
+}
+
+.event-card {
+    position: absolute;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    width: 195px;
+    min-height: 225px;
+    padding: 0;
+    text-align: left;
+    background: var(--timeline-card-bg);
+    border: 1px solid var(--timeline-card-border);
+    border-radius: 8px;
+    color: var(--timeline-card-text);
+    cursor: pointer;
+    box-shadow: 0 8px 22px rgba(0,0,0,.18);
+    transition:
+        transform .2s ease,
+        border-color .2s ease,
+        box-shadow .2s ease;
+}
+
+.timeline-event.above .event-card {
+    top: 0;
+}
+
+.timeline-event.below .event-card {
+    bottom: 0;
+}
+
+.event-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--category-film);
+    box-shadow: 0 14px 30px rgba(0,0,0,.3);
+}
+
+/* =========================================
+   EVENT ARTWORK
+========================================= */
+
+.event-artwork {
+    position: relative;
+    width: 100%;
+    height: 118px;
+    flex-shrink: 0;
+    overflow: hidden;
+    background:
+        linear-gradient(135deg, #242e3b, #111720);
+}
+
+.event-artwork img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 30%;
+    transition: transform .35s ease;
+}
+
+.event-card:hover .event-artwork img {
+    transform: scale(1.045);
+}
+
+.event-artwork::after {
+    content: "";
+    position: absolute;
+    inset: 35% 0 0;
+    background: linear-gradient(
+        to bottom,
+        transparent,
+        rgba(15,20,28,.65)
+    );
+    pointer-events: none;
+}
+
+.event-artwork-placeholder {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    color: #657184;
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: 3px;
+}
+
+/* =========================================
+   EVENT CARD INFORMATION
+========================================= */
+
+.event-card-content {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    padding: 12px 13px 14px;
+}
+
+.event-type {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    width: fit-content;
+    color: var(--category-film);
+    font-size: 8px;
+    font-weight: 700;
+    letter-spacing: 1.15px;
+}
+
+.event-card h3 {
+    color: #f0eee9;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.45;
+    margin: 8px 0;
+    overflow-wrap: anywhere;
+}
+
+.event-date {
+    margin-top: auto;
+    color: #929eae;
+    font-size: 9px;
+    font-variant-numeric: tabular-nums;
+}
+
+/* =========================================
+   CATEGORY ACCENTS
+========================================= */
+
+.event-type-film,
+.event-type-movie {
+    --event-accent: var(--category-film);
+}
+
+.event-type-series,
+.event-type-episode {
+    --event-accent: var(--category-series);
+}
+
+.event-type-short {
+    --event-accent: var(--category-short);
+}
+
+.event-type-special {
+    --event-accent: var(--category-special);
+}
+
+.event-type-event {
+    --event-accent: var(--category-event);
+}
+
+.event-type-one_shot {
+    --event-accent: var(--category-one-shot);
+}
+
+.event-type-web_series {
+    --event-accent: var(--category-web-series);
+}
+
+.event-card[class*="event-type-"] {
+    border-top: 2px solid var(--event-accent, var(--category-film));
+}
+
+.event-card[class*="event-type-"] .event-type {
+    color: var(--event-accent, var(--category-film));
+}
+
+.timeline-event[class*="event-type-"] .event-node {
+    background: var(--event-accent, var(--category-film));
+    box-shadow: 0 0 0 1px var(--event-accent, var(--category-film));
+}
+
+/* =========================================
+   CONNECTORS AND TIMELINE NODES
+========================================= */
+
+.event-connector {
+    background: linear-gradient(
+        180deg,
+        var(--event-accent, #8b7651),
+        #424b58
+    );
+}
+
+.event-node {
+    background: var(--event-accent, var(--category-film));
+    border: 3px solid #171e28;
+    box-shadow: 0 0 0 1px var(--event-accent, var(--category-film));
+}
+
+.event-year {
+    color: #aab3c0;
+    font-size: 10px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+/* =========================================
+   SELECTED EVENT
+========================================= */
+
+.timeline-event.selected .event-card {
+    border-color: var(--event-accent, var(--timeline-gold));
+    box-shadow:
+        0 0 0 1px var(--event-accent, var(--timeline-gold)),
+        0 12px 28px rgba(0,0,0,.3);
+}
+
+.timeline-event.selected .event-node {
+    box-shadow:
+        0 0 0 3px rgba(197,164,109,.25),
+        0 0 15px var(--event-accent, var(--timeline-gold));
+}
+
+/* =========================================
+   EPISODE GROUPS
+========================================= */
+
+.episode-group-card {
+    min-height: 225px;
+}
+
+.episode-group-card .event-artwork {
+    height: 118px;
+}
+
+.episode-group-card .event-status {
+    color: var(--category-series);
+    font-size: 8px;
+    letter-spacing: 1px;
+}
+
+.group-title {
+    color: #f0eee9;
+    font-size: 12px;
+    line-height: 1.45;
+}
+
+.group-progress {
+    color: var(--category-series);
+}
+
+.group-progress-fill {
+    background: var(--category-series);
+}
+
+.group-expand-label {
+    color: #a99a7e;
+}
+
+/* =========================================
+   EPISODE DROPDOWN
+========================================= */
+
+.episode-group-dropdown {
+    background: #111720;
+    border: 1px solid rgba(141,131,199,.65);
+    border-radius: 8px;
+    box-shadow: 0 18px 42px rgba(0,0,0,.45);
+}
+
+.episode-group-heading {
+    color: #e8e9ec;
+    border-bottom-color: #303b49;
+}
+
+.episode-number {
+    color: var(--category-series);
+}
+
+.episode-title {
+    font-size: 10px;
+    line-height: 1.5;
+}
+
+/* =========================================
+   VIEWING PROGRESS
+========================================= */
+
+.event-progress {
+    background: #111923;
+    border-color: #303b49;
+    border-radius: 5px;
+}
+
+.event-progress label {
+    font-size: 8px;
+    letter-spacing: .8px;
+}
+
+.progress-select {
+    background: #1b2532;
+    border-color: #394658;
+    border-radius: 4px;
+}
+
+/* =========================================
+   INTELLIGENCE PANEL
+========================================= */
+
+.intelligence-panel {
+    width: 450px;
+    max-width: 100vw;
+}
+
+.panel-content {
+    padding: 28px;
+}
+
+.panel-category {
+    display: inline-block;
+    padding: 6px 9px;
+    background: rgba(197,164,109,.10);
+    border-left: 2px solid var(--panel-accent, var(--category-film));
+    color: var(--panel-accent, var(--category-film));
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 1.3px;
+}
+
+.panel-artwork {
+    width: 100%;
+    max-height: 240px;
+    margin: 20px 0;
+    overflow: hidden;
+    border: 1px solid #303b49;
+    border-radius: 7px;
+    background: #151c26;
+}
+
+.panel-artwork img {
+    display: block;
+    width: 100%;
+    max-height: 240px;
+    object-fit: cover;
+    object-position: center 30%;
+}
+
+.panel-title {
+    color: #f0eee9;
+    font-size: 27px;
+    line-height: 1.25;
+    letter-spacing: -.5px;
+}
+
+.panel-date {
+    color: #aab3c0;
+    font-size: 11px;
+}
+
+.panel-description {
+    color: #b7bfca;
+    font-size: 13px;
+    line-height: 1.85;
+}
+
+.panel-section-label {
+    color: var(--panel-accent, var(--category-film));
+}
+
+/* =========================================
+   SUB-FRANCHISE FILTER
+========================================= */
+
+.sub-franchise-section {
+    position: relative;
+    flex: 1 1 100%;
+    min-width: 0;
+    margin-top: 5px;
+}
+
+.sub-franchise-bar {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+    padding: 12px 14px;
+    background: #111720;
+    border: 1px solid #303b49;
+    border-radius: 6px;
+    color: #d7dce4;
+    text-align: left;
+    cursor: pointer;
+    transition: .18s ease;
+}
+
+.sub-franchise-bar:hover,
+.sub-franchise-bar[aria-expanded="true"] {
+    border-color: #756344;
+    background: #19212c;
+}
+
+.sub-franchise-bar-title {
+    color: #b7a17b;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+}
+
+.sub-franchise-summary {
+    color: #aab3c0;
+    font-size: 9px;
+    letter-spacing: .6px;
+}
+
+.sub-franchise-arrow {
+    margin-left: auto;
+    color: #b7a17b;
+    transition: transform .2s ease;
+}
+
+.sub-franchise-bar[aria-expanded="true"] .sub-franchise-arrow {
+    transform: rotate(180deg);
+}
+
+.sub-franchise-panel {
+    width: 100%;
+    margin-top: 8px;
+    padding: 15px;
+    background: #111720;
+    border: 1px solid #303b49;
+    border-radius: 6px;
+}
+
+.sub-franchise-panel[hidden] {
+    display: none;
+}
+
+.sub-franchise-panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+    color: #b7a17b;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+.sub-franchise-panel-header button {
+    background: transparent;
+    border: 1px solid #394658;
+    border-radius: 4px;
+    padding: 6px 9px;
+    color: #c5a46d;
+    font-size: 8px;
+    cursor: pointer;
+}
+
+.sub-franchise-options {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 9px;
+}
+
+.sub-franchise-option {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-height: 40px;
+    padding: 9px 11px;
+    background: #151c26;
+    border: 1px solid #293443;
+    border-radius: 4px;
+    color: #cbd2dc;
+    font-size: 10px;
+    cursor: pointer;
+}
+
+.sub-franchise-option:has(input:checked) {
+    background: rgba(197,164,109,.09);
+    border-color: #8d7958;
+    color: #e6d2ad;
+}
+
+.sub-franchise-option input {
+    accent-color: #c5a46d;
+}
+
+/* =========================================
+   FOOTER / LEGEND
+========================================= */
+
+.timeline-footer {
+    background: rgba(5,8,12,.12);
+}
+
+.timeline-legend {
+    gap: 16px;
+}
+
+.legend-dot {
+    background: var(--category-film);
+}
+
+.series-dot {
+    background: var(--category-series);
+}
+
+.event-dot {
+    background: var(--category-event);
+}
+
+/* =========================================
+   RESPONSIVE
+========================================= */
+
+@media (max-width: 900px) {
+    .sub-franchise-options {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    .timeline-event {
+        flex-basis: 210px;
+        width: 210px;
+    }
+
+    .event-card {
+        width: 185px;
+    }
+
+    .event-artwork {
+        height: 108px;
+    }
+
+    .event-card-content {
+        padding: 10px 11px 12px;
+    }
+
+    .event-card h3 {
+        font-size: 11px;
+    }
+
+    .sub-franchise-options {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .sub-franchise-bar {
+        flex-wrap: wrap;
+    }
+
+    .panel-content {
+        padding: 22px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .timeline-main *,
+    .timeline-main *::before,
+    .timeline-main *::after {
+        transition-duration: .01ms !important;
+        animation-duration: .01ms !important;
+    }
+}
