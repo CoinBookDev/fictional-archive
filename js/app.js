@@ -194,10 +194,11 @@ document.addEventListener("DOMContentLoaded", () => {
             "(prefers-color-scheme: light)"
         ).matches;
 
-        const actualTheme =
-            settings.theme === "system"
-                ? (systemLight ? "light" : "dark")
-                : settings.theme;
+const actualTheme =
+    settings.theme === "system"
+        ? (systemLight ? "light" : "dark")
+        : settings.theme;
+    \
 
         root.dataset.faActiveTheme = actualTheme;
     }
@@ -360,6 +361,7 @@ document.addEventListener("DOMContentLoaded", () => {
                         <option value="dark">Dark mode</option>
                         <option value="light">Light mode</option>
                         <option value="system">System default</option>
+                        <option value="doomsday">Doomsday</option>
                     </select>
 
                 </section>
@@ -415,7 +417,35 @@ document.addEventListener("DOMContentLoaded", () => {
                 </section>
 
             </div>
+                <section class="fa-setting-section fa-background-section">
 
+                    <h3>Background Collection</h3>
+
+                    <p>
+                        Discover, claim and equip backgrounds for your archive.
+                    </p>
+
+                    <div id="faBackgroundPreview" class="fa-background-preview">
+                        <div class="fa-background-preview-placeholder">
+                            <span>NO BACKGROUND SELECTED</span>
+                        </div>
+                    </div>
+
+                    <div class="fa-background-collection-heading">
+                        <span>AVAILABLE COLLECTIONS</span>
+                        <small id="faBackgroundCount">Loading...</small>
+                    </div>
+
+                    <div id="faBackgroundGallery"
+                         class="fa-background-gallery">
+
+                        <p class="fa-background-loading">
+                            Loading background collection...
+                        </p>
+
+                    </div>
+
+                </section>
             <footer class="fa-settings-footer">
 
                 <button id="faResetSettings"
@@ -485,14 +515,562 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
     /* =====================================
+       BACKGROUND COLLECTION SYSTEM
+    ===================================== */
+
+    const backgroundGallery =
+        document.getElementById("faBackgroundGallery");
+
+    const backgroundPreview =
+        document.getElementById("faBackgroundPreview");
+
+    const backgroundCount =
+        document.getElementById("faBackgroundCount");
+
+    let backgroundData = [];
+    let ownedBackgrounds = new Set();
+    let equippedBackgroundId = null;
+
+    function safeImageUrl(value) {
+        if (!value) return null;
+
+        try {
+            const url = new URL(value);
+
+            if (url.protocol !== "https:" && url.protocol !== "http:") {
+                return null;
+            }
+
+            return url.href;
+        } catch {
+            return null;
+        }
+    }
+
+    function applyEquippedBackground(imageUrl) {
+        const safeUrl = safeImageUrl(imageUrl);
+
+        if (!safeUrl) {
+            document.documentElement.style.removeProperty(
+                "--fa-user-background"
+            );
+            document.documentElement.dataset.faHasBackground = "false";
+            return;
+        }
+
+        document.documentElement.style.setProperty(
+            "--fa-user-background",
+            `url("${safeUrl}")`
+        );
+
+        document.documentElement.dataset.faHasBackground = "true";
+    }
+
+    async function loadEquippedBackground() {
+        const client = window.supabaseClient;
+
+        if (!client) return;
+
+        try {
+            const {
+                data: { user }
+            } = await client.auth.getUser();
+
+            if (!user) {
+                equippedBackgroundId = null;
+                applyEquippedBackground(null);
+                return;
+            }
+
+            const { data: equipped, error } = await client
+                .from("user_background_equipped")
+                .select("background_id")
+                .eq("user_id", user.id)
+                .maybeSingle();
+
+            if (error) throw error;
+
+            if (!equipped) {
+                equippedBackgroundId = null;
+                applyEquippedBackground(null);
+                return;
+            }
+
+            equippedBackgroundId = equipped.background_id;
+
+            const { data: background, error: backgroundError } =
+                await client
+                    .from("backgrounds")
+                    .select("image_url")
+                    .eq("id", equipped.background_id)
+                    .eq("is_published", true)
+                    .maybeSingle();
+
+            if (backgroundError) throw backgroundError;
+
+            applyEquippedBackground(background?.image_url);
+
+        } catch (error) {
+            console.error("FA background loading failed:", error);
+        }
+    }
+
+
+    /* =====================================
+       LOAD BACKGROUND COLLECTIONS
+    ===================================== */
+
+    async function loadBackgrounds() {
+        const client = window.supabaseClient;
+
+        if (!client || !backgroundGallery) return;
+
+        backgroundGallery.innerHTML =
+            '<p class="fa-background-loading">Loading backgrounds...</p>';
+
+        try {
+            const {
+                data: { user },
+                error: authError
+            } = await client.auth.getUser();
+
+            if (authError) throw authError;
+
+            const [
+                collectionsResult,
+                backgroundsResult,
+                releasesResult
+            ] = await Promise.all([
+
+                client
+                    .from("background_collections")
+                    .select("*")
+                    .eq("is_published", true),
+
+                client
+                    .from("backgrounds")
+                    .select("*")
+                    .eq("is_published", true),
+
+                client
+                    .from("background_releases")
+                    .select("*")
+            ]);
+
+            if (collectionsResult.error) throw collectionsResult.error;
+            if (backgroundsResult.error) throw backgroundsResult.error;
+            if (releasesResult.error) throw releasesResult.error;
+
+            const collections = collectionsResult.data || [];
+            const backgrounds = backgroundsResult.data || [];
+            const releases = releasesResult.data || [];
+
+            ownedBackgrounds = new Set();
+            equippedBackgroundId = null;
+
+            if (user) {
+                const { data: owned, error: ownedError } =
+                    await client
+                        .from("user_backgrounds")
+                        .select("background_id")
+                        .eq("user_id", user.id);
+
+                if (ownedError) throw ownedError;
+
+                ownedBackgrounds = new Set(
+                    (owned || []).map(item => item.background_id)
+                );
+
+                const { data: equipped, error: equippedError } =
+                    await client
+                        .from("user_background_equipped")
+                        .select("background_id")
+                        .eq("user_id", user.id)
+                        .maybeSingle();
+
+                if (equippedError) throw equippedError;
+
+                equippedBackgroundId =
+                    equipped?.background_id || null;
+            }
+
+            backgroundData = backgrounds.map(background => {
+
+                const releaseOptions = releases
+                    .filter(release =>
+                        release.background_id === background.id
+                    )
+                    .sort((a, b) =>
+                        new Date(b.release_start) -
+                        new Date(a.release_start)
+                    );
+
+                const now = Date.now();
+
+                const release = releaseOptions.find(item => {
+                    const started =
+                        new Date(item.release_start).getTime() <= now;
+
+                    const notExpired =
+                        !item.release_end ||
+                        now < new Date(item.release_end).getTime();
+
+                    return item.is_active && started && notExpired;
+                }) || null;
+
+                return {
+                    ...background,
+                    collection: collections.find(
+                        collection =>
+                            collection.id === background.collection_id
+                    ) || null,
+                    release,
+                    releases: releaseOptions
+                };
+            });
+
+            renderBackgrounds();
+
+        } catch (error) {
+            console.error("FA background collection failed:", error);
+
+            backgroundGallery.innerHTML = `
+                <p class="fa-background-error">
+                    Could not load the background collection.
+                    Please try again later.
+                </p>
+            `;
+
+            backgroundCount.textContent = "Unavailable";
+        }
+    }
+
+
+    /* =====================================
+       RENDER BACKGROUND GALLERY
+    ===================================== */
+
+    function renderBackgrounds() {
+        if (!backgroundGallery) return;
+
+        backgroundGallery.innerHTML = "";
+
+        backgroundCount.textContent =
+            `${backgroundData.length} BACKGROUNDS`;
+
+        if (!backgroundData.length) {
+            backgroundGallery.innerHTML = `
+                <p class="fa-background-empty">
+                    No backgrounds have been published yet.
+                </p>
+            `;
+            return;
+        }
+
+        const collectionGroups = new Map();
+
+        backgroundData.forEach(background => {
+            const collectionName =
+                background.collection?.name || "Other backgrounds";
+
+            if (!collectionGroups.has(collectionName)) {
+                collectionGroups.set(collectionName, []);
+            }
+
+            collectionGroups.get(collectionName).push(background);
+        });
+
+        collectionGroups.forEach((items, collectionName) => {
+
+            const group = document.createElement("div");
+            group.className = "fa-background-group";
+
+            const heading = document.createElement("h4");
+            heading.className = "fa-background-group-title";
+            heading.textContent = collectionName;
+
+            group.appendChild(heading);
+
+            const grid = document.createElement("div");
+            grid.className = "fa-background-grid";
+
+            items.forEach(background => {
+
+                const card = document.createElement("article");
+                card.className = "fa-background-card";
+
+                if (background.id === equippedBackgroundId) {
+                    card.classList.add("equipped");
+                }
+
+                const image = document.createElement("img");
+                image.className = "fa-background-card-image";
+                image.alt = background.name;
+
+                image.src =
+                    safeImageUrl(background.thumbnail_url) ||
+                    safeImageUrl(background.image_url) ||
+                    "";
+
+                const details = document.createElement("div");
+                details.className = "fa-background-card-details";
+
+                const name = document.createElement("h5");
+                name.textContent = background.name;
+
+                const rarity = document.createElement("span");
+                rarity.className =
+                    `fa-background-rarity rarity-${background.rarity}`;
+                rarity.textContent = background.rarity;
+
+                const description = document.createElement("p");
+                description.textContent =
+                    background.description || "No description available.";
+
+                const status = document.createElement("small");
+                status.className = "fa-background-status";
+
+                const owned = ownedBackgrounds.has(background.id);
+                const isEquipped =
+                    background.id === equippedBackgroundId;
+
+                if (isEquipped) {
+                    status.textContent = "CURRENTLY EQUIPPED";
+                } else if (owned) {
+                    status.textContent = "OWNED";
+                } else if (background.release) {
+                    status.textContent = "AVAILABLE TO CLAIM";
+                } else {
+                    status.textContent = "NOT CURRENTLY AVAILABLE";
+                }
+
+                const actions = document.createElement("div");
+                actions.className = "fa-background-actions";
+
+                const previewButton = document.createElement("button");
+                previewButton.type = "button";
+                previewButton.textContent = "Preview";
+
+                previewButton.addEventListener("click", () => {
+                    previewBackground(background);
+                });
+
+                actions.appendChild(previewButton);
+
+                if (owned) {
+                    const equipButton = document.createElement("button");
+                    equipButton.type = "button";
+                    equipButton.textContent =
+                        isEquipped ? "Equipped" : "Equip";
+
+                    equipButton.disabled = isEquipped;
+
+                    equipButton.addEventListener("click", () => {
+                        equipBackground(background.id);
+                    });
+
+                    actions.appendChild(equipButton);
+
+                } else {
+                    const claimButton = document.createElement("button");
+                    claimButton.type = "button";
+
+                    const release = background.release;
+
+                    const supportedUnlock = release &&
+                        ["limited_time", "event", "permanent"]
+                            .includes(release.unlock_type);
+
+                    const soldOut = release &&
+                        release.max_claims !== null &&
+                        release.claimed_count >= release.max_claims;
+
+                    claimButton.textContent = !release
+                        ? "Unavailable"
+                        : !supportedUnlock
+                            ? "Special unlock"
+                            : soldOut
+                                ? "Sold out"
+                                : "Claim";
+
+                    claimButton.disabled =
+                        !release || !supportedUnlock || soldOut;
+
+                    claimButton.addEventListener("click", () => {
+                        claimBackground(release.id);
+                    });
+
+                    actions.appendChild(claimButton);
+                }
+
+                details.appendChild(name);
+                details.appendChild(rarity);
+                details.appendChild(description);
+                details.appendChild(status);
+                details.appendChild(actions);
+
+                card.appendChild(image);
+                card.appendChild(details);
+
+                grid.appendChild(card);
+            });
+
+            group.appendChild(grid);
+            backgroundGallery.appendChild(group);
+        });
+    }
+
+
+    /* =====================================
+       BACKGROUND PREVIEW
+    ===================================== */
+
+    function previewBackground(background) {
+        if (!backgroundPreview) return;
+
+        backgroundPreview.innerHTML = "";
+
+        const imageUrl =
+            safeImageUrl(background.image_url) ||
+            safeImageUrl(background.thumbnail_url);
+
+        if (imageUrl) {
+            const image = document.createElement("img");
+            image.src = imageUrl;
+            image.alt = background.name;
+
+            backgroundPreview.appendChild(image);
+        }
+
+        const label = document.createElement("div");
+        label.className = "fa-background-preview-label";
+
+        const title = document.createElement("strong");
+        title.textContent = background.name;
+
+        const subtitle = document.createElement("span");
+        subtitle.textContent =
+            `${background.rarity.toUpperCase()} BACKGROUND`;
+
+        label.appendChild(title);
+        label.appendChild(subtitle);
+
+        backgroundPreview.appendChild(label);
+    }
+
+
+    /* =====================================
+       CLAIM BACKGROUND
+    ===================================== */
+
+    async function claimBackground(releaseId) {
+        const client = window.supabaseClient;
+
+        if (!client) return;
+
+        try {
+            const {
+                data: { user },
+                error: authError
+            } = await client.auth.getUser();
+
+            if (authError) throw authError;
+
+            if (!user) {
+                alert("Please sign in to claim backgrounds.");
+                return;
+            }
+
+            const { data, error } = await client.rpc(
+                "claim_background",
+                { p_release_id: releaseId }
+            );
+
+            if (error) throw error;
+
+            if (data?.status === "claimed") {
+                alert("Background successfully claimed.");
+            } else if (data?.status === "already_owned") {
+                alert("You already own this background.");
+            } else {
+                alert("The background could not be claimed.");
+            }
+
+            await loadBackgrounds();
+
+        } catch (error) {
+            console.error("FA background claim failed:", error);
+            alert(error.message || "Could not claim this background.");
+        }
+    }
+
+
+    /* =====================================
+       EQUIP BACKGROUND
+    ===================================== */
+
+    async function equipBackground(backgroundId) {
+        const client = window.supabaseClient;
+
+        if (!client) return;
+
+        try {
+            const {
+                data: { user },
+                error: authError
+            } = await client.auth.getUser();
+
+            if (authError) throw authError;
+
+            if (!user) {
+                alert("Please sign in to equip backgrounds.");
+                return;
+            }
+
+            if (!ownedBackgrounds.has(backgroundId)) {
+                throw new Error("You do not own this background.");
+            }
+
+            const { error } = await client
+                .from("user_background_equipped")
+                .upsert(
+                    {
+                        user_id: user.id,
+                        background_id: backgroundId,
+                        updated_at: new Date().toISOString()
+                    },
+                    { onConflict: "user_id" }
+                );
+
+            if (error) throw error;
+
+            equippedBackgroundId = backgroundId;
+
+            const selected = backgroundData.find(
+                item => item.id === backgroundId
+            );
+
+            applyEquippedBackground(selected?.image_url);
+
+            renderBackgrounds();
+
+        } catch (error) {
+            console.error("FA background equip failed:", error);
+            alert(error.message || "Could not equip this background.");
+        }
+    }
+
+    /* =====================================
        OPEN / CLOSE SETTINGS
     ===================================== */
 
-    function openSettings() {
-        settingsPanel.hidden = false;
-        document.body.classList.add("fa-settings-open");
-        syncSettingsControls();
-    }
+function openSettings() {
+    settingsPanel.hidden = false;
+    document.body.classList.add("fa-settings-open");
+    syncSettingsControls();
+
+    loadBackgrounds();
+}
 
     function closeSettings() {
         settingsPanel.hidden = true;
@@ -699,20 +1277,24 @@ document.addEventListener("DOMContentLoaded", () => {
         });
 
 
-    /* =====================================
-       AUTH STATE
-    ===================================== */
+ /* =====================================
+   AUTH STATE
+===================================== */
 
-    loadAccount();
+if (window.supabaseClient) {
 
-    if (window.supabaseClient) {
+    window.supabaseClient.auth.onAuthStateChange(() => {
 
-        window.supabaseClient.auth.onAuthStateChange(
-            () => {
-                loadAccount();
+        // Avoid making another auth request inside the auth callback.
+        setTimeout(() => {
+            loadAccount();
+            loadEquippedBackground();
+
+            if (!settingsPanel.hidden) {
+                loadBackgrounds();
             }
-        );
+        }, 0);
 
-    }
+    });
 
-});
+}
