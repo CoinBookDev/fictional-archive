@@ -5,17 +5,15 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Account Settings | Fictional Archive</title>
+    <title>Settings | Fictional Archive</title>
 
     <link rel="stylesheet" href="../../css/style.css">
     <link rel="stylesheet" href="../css/style.css">
 </head>
 
-<body>
+<body class="fa-settings-page">
 
 <div class="account-dashboard">
-
-    <!-- HEADER -->
 
     <header class="dashboard-header">
 
@@ -34,164 +32,484 @@
 
     </header>
 
-
-    <!-- MAIN CONTENT -->
-
     <main class="settings-main">
 
         <div class="settings-heading">
-
-            <span class="dashboard-eyebrow">PERSONAL ARCHIVE</span>
-
-            <h1>Account Settings</h1>
-
-            <p>
-                Manage your profile and personal account information.
-            </p>
-
+            <span class="dashboard-eyebrow">PERSONAL ARCHIVE / CONFIGURATION</span>
+            <h1>Settings</h1>
+            <p>Configure your Fictional Archive experience.</p>
         </div>
 
+        <div class="settings-workspace">
 
-        <!-- PROFILE SETTINGS -->
+            <!-- SETTINGS NAVIGATION -->
 
-        <section class="settings-section">
+            <aside class="settings-menu">
 
-            <div class="settings-section-heading">
-                <span class="dashboard-eyebrow">01 / PROFILE</span>
-                <h2>Personal Information</h2>
-                <p>Update how you appear throughout Fictional Archive.</p>
-            </div>
+                <span class="settings-menu-label">CONFIGURATION</span>
 
-
-            <form id="settingsForm">
-
-                <!-- AVATAR -->
-
-                <div class="settings-avatar-area">
-
-                    <div class="settings-avatar" id="avatarPreview">
-                        <span id="avatarInitial">U</span>
-                    </div>
-
-                    <div class="avatar-controls">
-
-                        <strong>Profile Picture</strong>
-
-                        <p>
-                            Choose an image to represent your account.
-                        </p>
-
-                        <label for="avatarInput" class="avatar-upload">
-                            CHOOSE IMAGE
-                        </label>
-
-                        <input
-                            type="file"
-                            id="avatarInput"
-                            accept="image/png,image/jpeg,image/webp"
-                            hidden
-                        >
-
-                        <small>JPG, PNG or WebP. Maximum 5 MB.</small>
-
-                    </div>
-
-                </div>
-
-
-                <div class="settings-divider"></div>
-
-
-                <!-- USERNAME -->
-
-                <div class="settings-form-grid">
-
-                    <div class="form-group">
-
-                        <label for="username">USERNAME</label>
-
-                        <input
-                            type="text"
-                            id="username"
-                            placeholder="Your username"
-                            minlength="3"
-                            maxlength="20"
-                            required
-                        >
-
-                        <small class="field-description">
-                            3–20 characters. Letters, numbers and underscores only.
-                        </small>
-
-                    </div>
-
-
-                    <!-- DISPLAY NAME -->
-
-                    <div class="form-group">
-
-                        <label for="displayName">DISPLAY NAME</label>
-
-                        <input
-                            type="text"
-                            id="displayName"
-                            placeholder="Your display name"
-                            maxlength="40"
-                            required
-                        >
-
-                        <small class="field-description">
-                            The name displayed on your account.
-                        </small>
-
-                    </div>
-
-                </div>
-
-
-                <div class="settings-divider"></div>
-
-
-                <!-- EMAIL -->
-
-                <div class="form-group">
-
-                    <label for="email">EMAIL ADDRESS</label>
-
-                    <input
-                        type="email"
-                        id="email"
-                        disabled
-                    >
-
-                    <small class="field-description">
-                        Your email address is managed through your login credentials.
-                    </small>
-
-                </div>
-
-
-                <!-- MESSAGE -->
-
-                <p id="settingsMessage" class="account-message"></p>
-
-
-                <!-- SAVE -->
-
-                <button
-                    type="submit"
-                    class="account-submit settings-save"
-                    id="saveSettings"
-                >
-                    SAVE CHANGES
+                <button class="settings-menu-item active" data-settings-section="profile">
+                    <span>01</span> Profile
                 </button>
 
-            </form>
+                <button class="settings-menu-item" data-settings-section="appearance">
+                    <span>02</span> Appearance
+                </button>
 
-        </section>
+                <button class="settings-menu-item" data-settings-section="backgrounds">
+                    <span>03</span> Background collection
+                </button>
+
+                <button class="settings-menu-item" data-settings-section="archive">
+                    <span>04</span> Archive preferences
+                </button>
+
+                <button class="settings-menu-item" data-settings-section="accessibility">
+                    <span>05</span> Accessibility
+                </button>
+
+                <button class="settings-menu-item" data-settings-section="account">
+                    <span>06</span> Account
+                </button>
+
+                <div class="settings-menu-footer">
+                    <span class="settings-online-dot"></span>
+                    SETTINGS MODULE ONLINE
+                </div>
+
+            </aside>
 
 
-        <!-- ACCOUNT NAVIGATION -->
+            <!-- SETTINGS CONTENT -->
+
+            <div class="settings-panels">
+
+                <!-- =================================
+                     PROFILE
+                ================================== -->
+
+                <section class="settings-panel active" id="settings-profile">
+
+                    <div class="settings-section-heading">
+                        <span class="dashboard-eyebrow">01 / PROFILE</span>
+                        <h2>Personal Information</h2>
+                        <p>Update how you appear throughout Fictional Archive.</p>
+                    </div>
+
+                    <section class="settings-section">
+
+                        <form id="settingsForm">
+
+                            <div class="settings-avatar-area">
+
+                                <div class="settings-avatar" id="avatarPreview">
+                                    <span id="avatarInitial">U</span>
+                                </div>
+
+                                <div class="avatar-controls">
+
+                                    <strong>Profile Picture</strong>
+
+                                    <p>Choose an image to represent your account.</p>
+
+                                    <label for="avatarInput" class="avatar-upload">
+                                        CHOOSE IMAGE
+                                    </label>
+
+                                    <input
+                                        type="file"
+                                        id="avatarInput"
+                                        accept="image/png,image/jpeg,image/webp"
+                                        hidden
+                                    >
+
+                                    <small>JPG, PNG or WebP. Maximum 5 MB.</small>
+
+                                </div>
+
+                            </div>
+
+                            <div class="settings-divider"></div>
+
+                            <div class="settings-form-grid">
+
+                                <div class="form-group">
+                                    <label for="username">USERNAME</label>
+
+                                    <input
+                                        type="text"
+                                        id="username"
+                                        placeholder="Your username"
+                                        minlength="3"
+                                        maxlength="20"
+                                        required
+                                    >
+
+                                    <small class="field-description">
+                                        3–20 characters. Letters, numbers and underscores only.
+                                    </small>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="displayName">DISPLAY NAME</label>
+
+                                    <input
+                                        type="text"
+                                        id="displayName"
+                                        placeholder="Your display name"
+                                        maxlength="40"
+                                        required
+                                    >
+
+                                    <small class="field-description">
+                                        The name displayed on your account.
+                                    </small>
+                                </div>
+
+                            </div>
+
+                            <div class="settings-divider"></div>
+
+                            <div class="form-group">
+                                <label for="email">EMAIL ADDRESS</label>
+                                <input type="email" id="email" disabled>
+
+                                <small class="field-description">
+                                    Your email address is managed through your login credentials.
+                                </small>
+                            </div>
+
+                            <p id="settingsMessage" class="account-message"></p>
+
+                            <button
+                                type="submit"
+                                class="account-submit settings-save"
+                                id="saveSettings"
+                            >
+                                SAVE CHANGES
+                            </button>
+
+                        </form>
+
+                    </section>
+
+                </section>
+
+
+                <!-- =================================
+                     APPEARANCE
+                ================================== -->
+
+                <section class="settings-panel" id="settings-appearance">
+
+                    <div class="settings-section-heading">
+                        <span class="dashboard-eyebrow">02 / INTERFACE</span>
+                        <h2>Appearance</h2>
+                        <p>Customise the visual identity of your archive.</p>
+                    </div>
+
+                    <section class="settings-section">
+
+                        <h3>Interface theme</h3>
+                        <p class="settings-description">
+                            Choose a theme for Fictional Archive.
+                        </p>
+
+                        <div class="settings-theme-grid">
+
+                            <button class="settings-theme-option active" data-theme="dark">
+                                <div class="settings-theme-preview theme-preview-dark">
+                                    <span></span><span></span><span></span>
+                                </div>
+                                <strong>Standard Archive</strong>
+                                <small>Dark and gold</small>
+                            </button>
+
+                            <button class="settings-theme-option" data-theme="light">
+                                <div class="settings-theme-preview theme-preview-light">
+                                    <span></span><span></span><span></span>
+                                </div>
+                                <strong>Light Archive</strong>
+                                <small>Clean and minimal</small>
+                            </button>
+
+                            <button class="settings-theme-option" data-theme="doomsday">
+                                <div class="settings-theme-preview theme-preview-doomsday">
+                                    <span></span><span></span><span></span>
+                                </div>
+                                <strong>Doomsday Protocol</strong>
+                                <small>Latverian interface</small>
+                                <span class="settings-special-tag">SPECIAL</span>
+                            </button>
+
+                        </div>
+
+                    </section>
+
+                    <section class="settings-section">
+
+                        <h3>Accent colour</h3>
+                        <p class="settings-description">
+                            Choose the colour used for highlights and interface details.
+                        </p>
+
+                        <div class="settings-accent-options">
+                            <button class="settings-accent active" data-accent="gold" aria-label="Gold"></button>
+                            <button class="settings-accent" data-accent="green" aria-label="Green"></button>
+                            <button class="settings-accent" data-accent="blue" aria-label="Blue"></button>
+                            <button class="settings-accent" data-accent="red" aria-label="Red"></button>
+                        </div>
+
+                    </section>
+
+                    <section class="settings-section">
+
+                        <h3>Interface layout</h3>
+
+                        <div class="settings-option-row">
+                            <div>
+                                <strong>Interface density</strong>
+                                <small>Control the spacing between elements.</small>
+                            </div>
+
+                            <select id="settingDensity">
+                                <option value="comfortable">Comfortable</option>
+                                <option value="compact">Compact</option>
+                                <option value="spacious">Spacious</option>
+                            </select>
+                        </div>
+
+                        <div class="settings-option-row">
+                            <div>
+                                <strong>Corner style</strong>
+                                <small>Change the shape of interface panels.</small>
+                            </div>
+
+                            <select id="settingCorners">
+                                <option value="default">Default</option>
+                                <option value="sharp">Sharp</option>
+                                <option value="rounded">Rounded</option>
+                            </select>
+                        </div>
+
+                    </section>
+
+                </section>
+
+
+                <!-- =================================
+                     BACKGROUNDS
+                ================================== -->
+
+                <section class="settings-panel" id="settings-backgrounds">
+
+                    <div class="settings-section-heading">
+                        <span class="dashboard-eyebrow">03 / COLLECTIBLES</span>
+                        <h2>Background Collection</h2>
+                        <p>Discover, claim and equip exclusive archive backgrounds.</p>
+                    </div>
+
+                    <div class="settings-collection-summary">
+                        <div>
+                            <strong id="backgroundOwnedCount">0</strong>
+                            <span>BACKGROUNDS OWNED</span>
+                        </div>
+
+                        <div>
+                            <strong id="backgroundAvailableCount">0</strong>
+                            <span>AVAILABLE TO CLAIM</span>
+                        </div>
+                    </div>
+
+                    <div class="settings-collection-tabs">
+
+                        <button class="active" data-background-filter="all">All</button>
+                        <button data-background-filter="available">Available</button>
+                        <button data-background-filter="owned">Owned</button>
+                        <button data-background-filter="expired">Expired</button>
+
+                    </div>
+
+                    <div id="settingsBackgroundGrid" class="settings-background-grid">
+                        <div class="settings-loading">
+                            CONNECTING TO COLLECTION DATABASE...
+                        </div>
+                    </div>
+
+                    <div class="settings-collection-note">
+                        <strong>COLLECTION POLICY</strong>
+                        <p>
+                            Claimed backgrounds remain permanently in your collection.
+                            Expiration only affects the ability to claim a background.
+                        </p>
+                    </div>
+
+                </section>
+
+
+                <!-- =================================
+                     ARCHIVE
+                ================================== -->
+
+                <section class="settings-panel" id="settings-archive">
+
+                    <div class="settings-section-heading">
+                        <span class="dashboard-eyebrow">04 / DATABASE</span>
+                        <h2>Archive Preferences</h2>
+                        <p>Configure your default archive experience.</p>
+                    </div>
+
+                    <section class="settings-section">
+
+                        <div class="settings-option-row">
+                            <div>
+                                <strong>Default timeline order</strong>
+                                <small>Choose the initial timeline sorting method.</small>
+                            </div>
+
+                            <select id="settingTimelineOrder">
+                                <option value="chronological">Chronological</option>
+                                <option value="release">Release order</option>
+                            </select>
+                        </div>
+
+                        <div class="settings-option-row">
+                            <div>
+                                <strong>Spoiler protection</strong>
+                                <small>Enable spoiler protection where supported.</small>
+                            </div>
+
+                            <select id="settingSpoilers">
+                                <option value="enabled">Enabled</option>
+                                <option value="disabled">Disabled</option>
+                            </select>
+                        </div>
+
+                    </section>
+
+                </section>
+
+
+                <!-- =================================
+                     ACCESSIBILITY
+                ================================== -->
+
+                <section class="settings-panel" id="settings-accessibility">
+
+                    <div class="settings-section-heading">
+                        <span class="dashboard-eyebrow">05 / ACCESSIBILITY</span>
+                        <h2>Accessibility</h2>
+                        <p>Adjust the interface to your preferences.</p>
+                    </div>
+
+                    <section class="settings-section">
+
+                        <div class="settings-option-row">
+                            <div>
+                                <strong>Text size</strong>
+                                <small>Adjust the overall interface text size.</small>
+                            </div>
+
+                            <select id="settingTextSize">
+                                <option value="small">Small</option>
+                                <option value="medium">Medium</option>
+                                <option value="large">Large</option>
+                                <option value="xlarge">Extra large</option>
+                            </select>
+                        </div>
+
+                        <div class="settings-option-row">
+                            <div>
+                                <strong>Reduced motion</strong>
+                                <small>Reduce animations and transitions.</small>
+                            </div>
+
+                            <label class="settings-switch">
+                                <input type="checkbox" id="settingReducedMotion">
+                                <span></span>
+                            </label>
+                        </div>
+
+                        <div class="settings-option-row">
+                            <div>
+                                <strong>High contrast</strong>
+                                <small>Increase contrast between interface elements.</small>
+                            </div>
+
+                            <label class="settings-switch">
+                                <input type="checkbox" id="settingHighContrast">
+                                <span></span>
+                            </label>
+                        </div>
+
+                    </section>
+
+                </section>
+
+
+                <!-- =================================
+                     ACCOUNT
+                ================================== -->
+
+                <section class="settings-panel" id="settings-account">
+
+                    <div class="settings-section-heading">
+                        <span class="dashboard-eyebrow">06 / ACCOUNT</span>
+                        <h2>Account Management</h2>
+                        <p>Manage your session and account access.</p>
+                    </div>
+
+                    <section class="settings-section">
+
+                        <div class="settings-account-info">
+                            <div class="settings-account-avatar" id="settingsAccountAvatar">?</div>
+
+                            <div>
+                                <strong id="settingsAccountName">Loading account...</strong>
+                                <small id="settingsAccountEmail">Connecting...</small>
+                            </div>
+                        </div>
+
+                        <div class="settings-option-row">
+                            <div>
+                                <strong>Account dashboard</strong>
+                                <small>Manage your profile and account information.</small>
+                            </div>
+
+                            <a href="../dashboard/" class="settings-small-button">OPEN</a>
+                        </div>
+
+                        <div class="settings-option-row">
+                            <div>
+                                <strong>Sign out</strong>
+                                <small>End your current account session.</small>
+                            </div>
+
+                            <button id="settingsSignOut" class="settings-danger-button">
+                                SIGN OUT
+                            </button>
+                        </div>
+
+                    </section>
+
+                </section>
+
+
+                <!-- GLOBAL SETTINGS FOOTER -->
+
+                <div class="settings-global-footer">
+
+                    <button id="resetAllSettings" class="settings-reset-button">
+                        RESET PREFERENCES
+                    </button>
+
+                    <span id="settingsSaveStatus">PREFERENCES SAVED LOCALLY</span>
+
+                </div>
+
+            </div>
+
+        </div>
 
         <a href="../dashboard/" class="settings-back">
             ← RETURN TO DASHBOARD
@@ -201,10 +519,14 @@
 
 </div>
 
-
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="../../js/supabase.js"></script>
+
+<!-- Existing profile functionality -->
 <script src="../js/settings.js"></script>
+
+<!-- New settings functionality -->
+<script src="../js/settings-ui.js"></script>
 
 </body>
 </html>
