@@ -274,6 +274,11 @@ root.dataset.faActiveTheme = actualTheme;
                 <span>◉</span> My account
             </a>
 
+            <a href="${BASE_URL}/account/settings/"
+               class="fa-dropdown-item">
+                <span>⚙</span> Settings
+            </a>
+
             <button class="fa-dropdown-item"
                     id="faOpenSettings">
                 <span>⚙</span> Settings
