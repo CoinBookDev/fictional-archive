@@ -1113,21 +1113,6 @@ root.dataset.faActiveTheme = actualTheme;
         accountTrigger.setAttribute("aria-expanded", "false");
     }
 
-    
-    // Open settings from the account dropdown.
-    const settingsLink = accountDropdown.querySelector(
-        'a[href$="/account/settings/"]'
-    );
-
-    if (settingsLink) {
-        settingsLink.addEventListener("click", event => {
-            event.preventDefault();
-
-            closeAccountMenu();
-            openSettings();
-        });
-    }
-
     accountTrigger.addEventListener("click", () => {
 
         const isOpen = !accountDropdown.hidden;
