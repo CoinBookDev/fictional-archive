@@ -198,9 +198,8 @@ const actualTheme =
     settings.theme === "system"
         ? (systemLight ? "light" : "dark")
         : settings.theme;
-    \
 
-        root.dataset.faActiveTheme = actualTheme;
+root.dataset.faActiveTheme = actualTheme;
     }
 
     applySettings();
@@ -1285,7 +1284,6 @@ if (window.supabaseClient) {
 
     window.supabaseClient.auth.onAuthStateChange(() => {
 
-        // Avoid making another auth request inside the auth callback.
         setTimeout(() => {
             loadAccount();
             loadEquippedBackground();
@@ -1298,3 +1296,9 @@ if (window.supabaseClient) {
     });
 
 }
+
+/* Initial account and background loading */
+loadAccount();
+loadEquippedBackground();
+
+});
