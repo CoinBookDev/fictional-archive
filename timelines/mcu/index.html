@@ -80,23 +80,36 @@
 
     <main class="main-content timeline-main">
 
-<header class="topbar">
+        <header class="topbar">
+             <button class="mobile-menu-toggle"
+                        id="mobile-menu-toggle"
+                        aria-label="Open navigation"
+                        aria-controls="site-sidebar"
+                        aria-expanded="false">
+                    ☰
+            </button>
+                <div class="breadcrumb">
+                    ARCHIVE / EXPLORE / TIMELINES / MCU
+                </div>
 
-    <button class="mobile-menu-toggle"
-            id="mobile-menu-toggle"
-            aria-label="Open navigation"
-            aria-controls="site-sidebar"
-            aria-expanded="false">
-        ☰
-    </button>
+ <div class="topbar-right">
 
-    <div class="breadcrumb">ARCHIVE / TIMELINES / MCU</div>
-
-    <div class="topbar-right">
-        DATABASE STATUS: <span>INITIALISING</span>
+    <div class="database-indicator">
+        DATABASE STATUS:
+        <span id="databaseStatus">CONNECTING</span>
     </div>
 
-</header>
+    <div class="account-indicator" id="accountIndicator">
+
+        <a href="../../account/login/" id="accountLink">
+            SIGN IN
+        </a>
+
+    </div>
+
+</div>
+
+        </header>
 
         <section class="timeline-header">
 
