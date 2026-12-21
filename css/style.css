@@ -2164,3 +2164,325 @@ a {
 }
 
 
+
+/* =========================================
+   DOOMSDAY THEME
+========================================= */
+
+:root[data-fa-active-theme="doomsday"] {
+    --background: #080b0b;
+    --sidebar: #0c1110;
+    --surface: #111a17;
+    --surface-light: #19251f;
+
+    --gold: #a7c58a;
+    --gold-muted: #617e55;
+
+    --text: #e4e9df;
+    --text-muted: #929e91;
+
+    --border: rgba(154, 190, 133, 0.15);
+}
+
+:root[data-fa-active-theme="doomsday"] body {
+    background: var(--background);
+    color: var(--text);
+}
+
+:root[data-fa-active-theme="doomsday"] .sidebar {
+    background: #0a100e;
+}
+
+:root[data-fa-active-theme="doomsday"] .nav-item:hover,
+:root[data-fa-active-theme="doomsday"] .nav-item.active {
+    background: #1b2b21;
+    color: #b7d59b;
+}
+
+:root[data-fa-active-theme="doomsday"] .stat-card,
+:root[data-fa-active-theme="doomsday"] .directory-card,
+:root[data-fa-active-theme="doomsday"] .universe-card {
+    background: #111a17;
+    border-color: rgba(154, 190, 133, 0.16);
+}
+
+:root[data-fa-active-theme="doomsday"] .character-hero {
+    background:
+        radial-gradient(ellipse at 85% 50%, #293a2b 0%, transparent 55%),
+        linear-gradient(120deg, #111a17, #080b0b);
+}
+
+:root[data-fa-active-theme="doomsday"] .fa-settings-done {
+    background: #a7c58a;
+    border-color: #a7c58a;
+    color: #080b0b;
+}
+
+
+/* =========================================
+   EQUIPPED USER BACKGROUND
+========================================= */
+
+body {
+    position: relative;
+    isolation: isolate;
+}
+
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+
+    background-image: var(--fa-user-background);
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+:root[data-fa-has-background="true"] body::before {
+    opacity: 0.17;
+}
+
+
+/* =========================================
+   BACKGROUND COLLECTION
+========================================= */
+
+.fa-background-section {
+    padding-bottom: 28px;
+}
+
+.fa-background-preview {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 7;
+    overflow: hidden;
+    margin: 18px 0 25px;
+
+    background: var(--background);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+}
+
+.fa-background-preview img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.fa-background-preview-placeholder {
+    width: 100%;
+    height: 100%;
+    display: grid;
+    place-items: center;
+
+    color: var(--text-muted);
+    font-size: 9px;
+    letter-spacing: 2px;
+}
+
+.fa-background-preview-label {
+    position: absolute;
+    inset: auto 0 0;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 35px 15px 13px;
+
+    background: linear-gradient(transparent, rgba(0,0,0,0.9));
+    color: white;
+}
+
+.fa-background-preview-label strong {
+    font-family: 'Playfair Display', serif;
+    font-size: 19px;
+    font-weight: 500;
+}
+
+.fa-background-preview-label span {
+    font-size: 9px;
+    letter-spacing: 1.5px;
+    color: #d3c7a6;
+}
+
+.fa-background-collection-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 17px;
+
+    color: var(--gold);
+    font-size: 9px;
+    letter-spacing: 1.5px;
+}
+
+.fa-background-collection-heading small {
+    color: var(--text-muted);
+    font-size: 9px;
+}
+
+.fa-background-group {
+    margin-bottom: 25px;
+}
+
+.fa-background-group-title {
+    margin-bottom: 12px;
+    color: var(--text);
+    font-family: 'Playfair Display', serif;
+    font-size: 18px;
+    font-weight: 500;
+}
+
+.fa-background-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.fa-background-card {
+    min-width: 0;
+    overflow: hidden;
+    background: var(--background);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    transition: border-color 0.2s ease;
+}
+
+.fa-background-card:hover,
+.fa-background-card.equipped {
+    border-color: var(--gold-muted);
+}
+
+.fa-background-card-image {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    background: var(--surface-light);
+}
+
+.fa-background-card-details {
+    padding: 12px;
+}
+
+.fa-background-card-details h5 {
+    margin-bottom: 6px;
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.fa-background-rarity {
+    display: inline-block;
+    margin-bottom: 9px;
+    font-size: 8px;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+}
+
+.rarity-common {
+    color: #a5aab1;
+}
+
+.rarity-uncommon {
+    color: #79b58a;
+}
+
+.rarity-rare {
+    color: #78a9e0;
+}
+
+.rarity-epic {
+    color: #b18be0;
+}
+
+.rarity-legendary {
+    color: #d6ad70;
+}
+
+.fa-background-card-details p {
+    min-height: 34px;
+    margin-bottom: 10px;
+    color: var(--text-muted);
+    font-size: 10px;
+    line-height: 1.6;
+}
+
+.fa-background-status {
+    display: block;
+    min-height: 12px;
+    margin-bottom: 11px;
+
+    color: var(--text-muted);
+    font-size: 8px;
+    letter-spacing: 0.8px;
+}
+
+.fa-background-card.equipped .fa-background-status {
+    color: var(--gold);
+}
+
+.fa-background-actions {
+    display: flex;
+    gap: 7px;
+}
+
+.fa-background-actions button {
+    flex: 1;
+    min-width: 0;
+    padding: 8px 5px;
+
+    color: var(--text);
+    background: var(--surface-light);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+
+    font-family: inherit;
+    font-size: 9px;
+    cursor: pointer;
+}
+
+.fa-background-actions button:hover:not(:disabled) {
+    border-color: var(--gold-muted);
+    color: var(--gold);
+}
+
+.fa-background-actions button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.fa-background-actions button:last-child:not(:first-child) {
+    background: var(--surface);
+    border-color: var(--gold-muted);
+}
+
+.fa-background-loading,
+.fa-background-empty,
+.fa-background-error {
+    padding: 18px;
+    color: var(--text-muted);
+    font-size: 11px;
+    line-height: 1.7;
+}
+
+.fa-background-error {
+    color: #df9288;
+}
+
+@media (max-width: 500px) {
+    .fa-background-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .fa-background-preview {
+        aspect-ratio: 16 / 9;
+    }
+}
