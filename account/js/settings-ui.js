@@ -17,16 +17,100 @@ const FA_DEFAULT_SETTINGS = {
     spoilerMode: "enabled"
 };
 
-let faSettings = {
-    ...FA_DEFAULT_SETTINGS,
-    ...JSON.parse(localStorage.getItem(FA_SETTINGS_KEY) || "{}")
-};
+function faReadSettings() {
+    try {
+        const saved = JSON.parse(
+            localStorage.getItem(FA_SETTINGS_KEY) || "{}"
+        );
+
+        return {
+            ...FA_DEFAULT_SETTINGS,
+            ...(saved && typeof saved === "object" ? saved : {})
+        };
+    } catch (error) {
+        console.warn("Could not read saved settings:", error);
+        return { ...FA_DEFAULT_SETTINGS };
+    }
+}
+
+let faSettings = faReadSettings();
 
 let faSettingsUser = null;
 let faBackgrounds = [];
 let faOwnedBackgrounds = [];
 let faEquippedBackground = null;
 let faBackgroundFilter = "all";
+
+
+/* =========================================
+   HELPERS
+========================================= */
+
+function faGetClient() {
+    return window.supabaseClient || null;
+}
+
+function faElement(id) {
+    return document.getElementById(id);
+}
+
+function faEscapeText(value) {
+    return String(value ?? "").replace(/[&<>"']/g, character => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+    })[character]);
+}
+
+function faGetReleases(background) {
+    const releases = background.background_releases;
+
+    if (!releases) return [];
+    return Array.isArray(releases) ? releases : [releases];
+}
+
+function faIsReleaseInDateRange(release) {
+    const now = Date.now();
+
+    const start = release.release_start
+        ? new Date(release.release_start).getTime()
+        : 0;
+
+    const end = release.release_end
+        ? new Date(release.release_end).getTime()
+        : Infinity;
+
+    return (
+        release.is_active === true &&
+        start <= now &&
+        end >= now
+    );
+}
+
+function faHasClaimsRemaining(release) {
+    return (
+        release.max_claims === null ||
+        release.max_claims === undefined ||
+        Number(release.claimed_count || 0) < Number(release.max_claims)
+    );
+}
+
+function faGetReleaseLabel(release) {
+    const type = String(release?.unlock_type || "permanent")
+        .toLowerCase();
+
+    const labels = {
+        limited_time: "LIMITED RELEASE",
+        event: "EVENT RELEASE",
+        permanent: "PERMANENT RELEASE",
+        achievement: "ACHIEVEMENT",
+        secret: "SECRET RELEASE"
+    };
+
+    return labels[type] || type.replaceAll("_", " ").toUpperCase();
+}
 
 
 /* =========================================
@@ -45,19 +129,23 @@ function faApplySettings() {
     };
 
     [document.documentElement, document.body].forEach(element => {
+        if (!element) return;
+
         Object.entries(attributes).forEach(([key, value]) => {
             element.setAttribute(key, value);
         });
     });
 }
 
-
 function faSaveSettings() {
-    localStorage.setItem(FA_SETTINGS_KEY, JSON.stringify(faSettings));
+    localStorage.setItem(
+        FA_SETTINGS_KEY,
+        JSON.stringify(faSettings)
+    );
 
     faApplySettings();
 
-    const status = document.getElementById("settingsSaveStatus");
+    const status = faElement("settingsSaveStatus");
 
     if (status) {
         status.textContent = "PREFERENCES SAVED";
@@ -76,7 +164,10 @@ function faSaveSettings() {
 ========================================= */
 
 function faInitialiseSettingsNavigation() {
-    const buttons = document.querySelectorAll("[data-settings-section]");
+    const buttons = document.querySelectorAll(
+        "[data-settings-section]"
+    );
+
     const panels = document.querySelectorAll(".settings-panel");
 
     buttons.forEach(button => {
@@ -118,12 +209,10 @@ function faUpdateThemeButtons() {
     });
 }
 
-
 function faInitialiseThemeButtons() {
     document.querySelectorAll("[data-theme]").forEach(button => {
         button.addEventListener("click", () => {
             faSettings.theme = button.dataset.theme;
-
             faSaveSettings();
             faUpdateThemeButtons();
         });
@@ -132,7 +221,6 @@ function faInitialiseThemeButtons() {
     document.querySelectorAll("[data-accent]").forEach(button => {
         button.addEventListener("click", () => {
             faSettings.accent = button.dataset.accent;
-
             faSaveSettings();
             faUpdateThemeButtons();
         });
@@ -144,20 +232,32 @@ function faInitialiseThemeButtons() {
    PREFERENCE CONTROLS
 ========================================= */
 
+const FA_PREFERENCE_CONTROLS = {
+    settingDensity: "density",
+    settingCorners: "corners",
+    settingTextSize: "textSize",
+    settingTimelineOrder: "timelineOrder",
+    settingSpoilers: "spoilerMode",
+    settingReducedMotion: "reducedMotion",
+    settingHighContrast: "highContrast"
+};
+
+function faInitialisePreferenceValues() {
+    Object.entries(FA_PREFERENCE_CONTROLS).forEach(([id, key]) => {
+        const element = faElement(id);
+        if (!element) return;
+
+        if (element.type === "checkbox") {
+            element.checked = Boolean(faSettings[key]);
+        } else {
+            element.value = faSettings[key];
+        }
+    });
+}
+
 function faInitialisePreferenceControls() {
-    const controls = {
-        settingDensity: "density",
-        settingCorners: "corners",
-        settingTextSize: "textSize",
-        settingTimelineOrder: "timelineOrder",
-        settingSpoilers: "spoilerMode",
-        settingReducedMotion: "reducedMotion",
-        settingHighContrast: "highContrast"
-    };
-
-    Object.entries(controls).forEach(([id, key]) => {
-        const element = document.getElementById(id);
-
+    Object.entries(FA_PREFERENCE_CONTROLS).forEach(([id, key]) => {
+        const element = faElement(id);
         if (!element) return;
 
         if (element.type === "checkbox") {
@@ -196,78 +296,47 @@ function faResetPreferences() {
     );
 
     faApplySettings();
-
-    document.querySelectorAll("[data-theme]").forEach(button => {
-        button.classList.toggle(
-            "active",
-            button.dataset.theme === faSettings.theme
-        );
-    });
-
-    document.querySelectorAll("[data-accent]").forEach(button => {
-        button.classList.toggle(
-            "active",
-            button.dataset.accent === faSettings.accent
-        );
-    });
-
+    faUpdateThemeButtons();
     faInitialisePreferenceValues();
 
-    document.getElementById("settingsSaveStatus").textContent =
-        "PREFERENCES RESET";
-}
+    const status = faElement("settingsSaveStatus");
 
-
-function faInitialisePreferenceValues() {
-    const controls = {
-        settingDensity: "density",
-        settingCorners: "corners",
-        settingTextSize: "textSize",
-        settingTimelineOrder: "timelineOrder",
-        settingSpoilers: "spoilerMode",
-        settingReducedMotion: "reducedMotion",
-        settingHighContrast: "highContrast"
-    };
-
-    Object.entries(controls).forEach(([id, key]) => {
-        const element = document.getElementById(id);
-
-        if (!element) return;
-
-        if (element.type === "checkbox") {
-            element.checked = Boolean(faSettings[key]);
-        } else {
-            element.value = faSettings[key];
-        }
-    });
+    if (status) {
+        status.textContent = "PREFERENCES RESET";
+    }
 }
 
 
 /* =========================================
-   SUPABASE ACCOUNT
+   ACCOUNT INFORMATION
 ========================================= */
-
-function faGetClient() {
-    return window.supabaseClient || null;
-}
-
 
 async function faLoadSettingsAccount() {
     const client = faGetClient();
 
-    if (!client) return;
+    if (!client) {
+        console.error("Supabase client unavailable.");
+        return;
+    }
 
     const { data, error } = await client.auth.getUser();
 
-    if (error || !data.user) return;
+    if (error || !data?.user) {
+        console.warn("No signed-in user found.");
+        return;
+    }
 
     faSettingsUser = data.user;
 
-    const { data: profile } = await client
+    const { data: profile, error: profileError } = await client
         .from("profiles")
         .select("username, display_name, avatar_url")
         .eq("id", faSettingsUser.id)
         .maybeSingle();
+
+    if (profileError) {
+        console.error("Profile query:", profileError);
+    }
 
     const name =
         profile?.display_name ||
@@ -275,26 +344,28 @@ async function faLoadSettingsAccount() {
         faSettingsUser.email?.split("@")[0] ||
         "Archive User";
 
-    document.getElementById("settingsAccountName").textContent = name;
+    const nameElement = faElement("settingsAccountName");
+    const emailElement = faElement("settingsAccountEmail");
+    const avatar = faElement("settingsAccountAvatar");
 
-    document.getElementById("settingsAccountEmail").textContent =
-        faSettingsUser.email || "";
+    if (nameElement) nameElement.textContent = name;
+    if (emailElement) emailElement.textContent = faSettingsUser.email || "";
 
-    const avatar = document.getElementById("settingsAccountAvatar");
+    if (avatar) {
+        if (profile?.avatar_url) {
+            const image = document.createElement("img");
 
-    if (profile?.avatar_url) {
-        const image = document.createElement("img");
+            image.src = profile.avatar_url;
+            image.alt = "Profile picture";
 
-        image.src = profile.avatar_url;
-        image.alt = "Profile picture";
+            image.onerror = () => {
+                avatar.textContent = name.charAt(0).toUpperCase();
+            };
 
-        image.onerror = () => {
+            avatar.replaceChildren(image);
+        } else {
             avatar.textContent = name.charAt(0).toUpperCase();
-        };
-
-        avatar.replaceChildren(image);
-    } else {
-        avatar.textContent = name.charAt(0).toUpperCase();
+        }
     }
 
     await faLoadBackgrounds();
@@ -307,7 +378,9 @@ async function faLoadSettingsAccount() {
 
 async function faLoadBackgrounds() {
     const client = faGetClient();
-    const grid = document.getElementById("settingsBackgroundGrid");
+    const grid = faElement("settingsBackgroundGrid");
+
+    if (!grid) return;
 
     if (!client || !faSettingsUser) {
         grid.innerHTML = `
@@ -324,30 +397,35 @@ async function faLoadBackgrounds() {
         </div>
     `;
 
-    const [backgroundResult, ownershipResult, equippedResult] =
-        await Promise.all([
-            client
-                .from("backgrounds")
-                .select("*, background_collections(name), background_releases(*)")
-                .eq("is_published", true),
+    const [
+        backgroundResult,
+        ownershipResult,
+        equippedResult
+    ] = await Promise.all([
+        client
+            .from("backgrounds")
+            .select("*, background_collections(name), background_releases(*)")
+            .eq("is_published", true),
 
-            client
-                .from("user_backgrounds")
-                .select("background_id, claimed_at"),
+        client
+            .from("user_backgrounds")
+            .select("background_id, claimed_at")
+            .eq("user_id", faSettingsUser.id),
 
-            client
-                .from("user_background_equipped")
-                .select("background_id")
-                .eq("user_id", faSettingsUser.id)
-                .maybeSingle()
-        ]);
+        client
+            .from("user_background_equipped")
+            .select("background_id")
+            .eq("user_id", faSettingsUser.id)
+            .maybeSingle()
+    ]);
 
     if (backgroundResult.error) {
         console.error("Background query:", backgroundResult.error);
 
         grid.innerHTML = `
             <div class="settings-empty">
-                Unable to load backgrounds. Check your Supabase policies.
+                Unable to load backgrounds. Check the backgrounds
+                table and its access policies.
             </div>
         `;
         return;
@@ -358,7 +436,8 @@ async function faLoadBackgrounds() {
 
         grid.innerHTML = `
             <div class="settings-empty">
-                Unable to load your collection.
+                Unable to load your collection. Check the
+                user_backgrounds access policies.
             </div>
         `;
         return;
@@ -372,6 +451,17 @@ async function faLoadBackgrounds() {
     faOwnedBackgrounds = ownershipResult.data || [];
     faEquippedBackground = equippedResult.data?.background_id || null;
 
+    // Keep the locally cached ID in sync with Supabase.
+    if (faEquippedBackground) {
+        localStorage.setItem(
+            "fa_equipped_background",
+            faEquippedBackground
+        );
+    } else {
+        localStorage.removeItem("fa_equipped_background");
+    }
+
+    faApplyEquippedBackground();
     faUpdateCollectionCounters();
     faRenderBackgrounds();
 }
@@ -381,52 +471,41 @@ async function faLoadBackgrounds() {
    BACKGROUND STATUS
 ========================================= */
 
+function faIsOwned(background) {
+    return faOwnedBackgrounds.some(item =>
+        String(item.background_id) === String(background.id)
+    );
+}
+
+function faGetClaimableRelease(background) {
+    return faGetReleases(background).find(release =>
+        faIsReleaseInDateRange(release) &&
+        faHasClaimsRemaining(release)
+    ) || null;
+}
+
 function faGetBackgroundStatus(background) {
-    const owned = faOwnedBackgrounds.some(item =>
-        item.background_id === background.id
-    );
+    if (faIsOwned(background)) {
+        return "owned";
+    }
 
-    if (owned) return "owned";
+    const releases = faGetReleases(background);
 
-    const now = Date.now();
+    if (faGetClaimableRelease(background)) {
+        return "available";
+    }
 
-    const releases = background.background_releases || [];
+    const upcoming = releases.some(release => {
+        if (!release.is_active || !release.release_start) {
+            return false;
+        }
 
-    const available = releases.some(release =>
-        release.is_active &&
-        ["limited_time", "event", "permanent"].includes(release.unlock_type) &&
-        new Date(release.release_start).getTime() <= now &&
-        (!release.release_end ||
-            new Date(release.release_end).getTime() >= now) &&
-        (release.max_claims === null ||
-            release.claimed_count < release.max_claims)
-    );
-
-    if (available) return "available";
-
-    const upcoming = releases.some(release =>
-        release.is_active &&
-        new Date(release.release_start).getTime() > now
-    );
+        return new Date(release.release_start).getTime() > Date.now();
+    });
 
     if (upcoming) return "upcoming";
 
     return "expired";
-}
-
-
-function faGetClaimableRelease(background) {
-    const now = Date.now();
-
-    return (background.background_releases || []).find(release =>
-        release.is_active &&
-        ["limited_time", "event", "permanent"].includes(release.unlock_type) &&
-        new Date(release.release_start).getTime() <= now &&
-        (!release.release_end ||
-            new Date(release.release_end).getTime() >= now) &&
-        (release.max_claims === null ||
-            release.claimed_count < release.max_claims)
-    );
 }
 
 
@@ -441,26 +520,11 @@ function faUpdateCollectionCounters() {
         faGetBackgroundStatus(background) === "available"
     ).length;
 
-    document.getElementById("backgroundOwnedCount").textContent =
-        ownedCount;
+    const ownedElement = faElement("backgroundOwnedCount");
+    const availableElement = faElement("backgroundAvailableCount");
 
-    document.getElementById("backgroundAvailableCount").textContent =
-        availableCount;
-}
-
-
-/* =========================================
-   SAFE TEXT HELPERS
-========================================= */
-
-function faEscapeText(value) {
-    return String(value ?? "").replace(/[&<>"']/g, character => ({
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#039;"
-    })[character]);
+    if (ownedElement) ownedElement.textContent = ownedCount;
+    if (availableElement) availableElement.textContent = availableCount;
 }
 
 
@@ -469,7 +533,8 @@ function faEscapeText(value) {
 ========================================= */
 
 function faRenderBackgrounds() {
-    const grid = document.getElementById("settingsBackgroundGrid");
+    const grid = faElement("settingsBackgroundGrid");
+    if (!grid) return;
 
     const filtered = faBackgrounds.filter(background => {
         const status = faGetBackgroundStatus(background);
@@ -495,7 +560,8 @@ function faRenderBackgrounds() {
     filtered.forEach(background => {
         const status = faGetBackgroundStatus(background);
         const release = faGetClaimableRelease(background);
-        const equipped = faEquippedBackground === background.id;
+        const equipped =
+            String(faEquippedBackground) === String(background.id);
 
         const collectionName =
             background.background_collections?.name ||
@@ -507,8 +573,14 @@ function faRenderBackgrounds() {
         const image = document.createElement("div");
         image.className = "settings-background-image";
 
-        image.style.backgroundImage =
-            `url("${background.thumbnail_url || background.image_url}")`;
+        const imageUrl =
+            background.thumbnail_url ||
+            background.image_url;
+
+        if (imageUrl) {
+            image.style.backgroundImage =
+                `url(${JSON.stringify(imageUrl)})`;
+        }
 
         const rarity = document.createElement("span");
         rarity.className = "settings-background-rarity";
@@ -520,7 +592,7 @@ function faRenderBackgrounds() {
         details.className = "settings-background-details";
 
         const title = document.createElement("h3");
-        title.textContent = background.name;
+        title.textContent = background.name || "Untitled Background";
 
         const description = document.createElement("p");
         description.textContent =
@@ -528,13 +600,31 @@ function faRenderBackgrounds() {
 
         const meta = document.createElement("div");
         meta.className = "settings-background-meta";
-        meta.textContent = `${collectionName} · ${status.toUpperCase()}`;
+
+        const releaseLabel = release
+            ? faGetReleaseLabel(release)
+            : status.toUpperCase();
+
+        meta.textContent = `${collectionName} · ${releaseLabel}`;
 
         const button = document.createElement("button");
         button.className = "settings-background-button";
 
         if (status === "available" && release) {
-            button.textContent = "CLAIM BACKGROUND";
+            const unlockType = String(
+                release.unlock_type || "permanent"
+            ).toLowerCase();
+
+            const labels = {
+                limited_time: "CLAIM BACKGROUND",
+                event: "CLAIM EVENT BACKGROUND",
+                permanent: "CLAIM BACKGROUND",
+                achievement: "UNLOCK ACHIEVEMENT",
+                secret: "REVEAL SECRET BACKGROUND"
+            };
+
+            button.textContent =
+                labels[unlockType] || "CLAIM BACKGROUND";
 
             button.addEventListener("click", () => {
                 faClaimBackground(release.id, button);
@@ -592,17 +682,31 @@ async function faClaimBackground(releaseId, button) {
     if (error) {
         console.error("Claim error:", error);
 
-        alert(error.message || "Unable to claim this background.");
+        alert(
+            error.message ||
+            "Unable to claim this background. Check the release requirements."
+        );
 
         button.disabled = false;
-        button.textContent = "CLAIM BACKGROUND";
+        button.textContent = "TRY AGAIN";
         return;
     }
 
-    if (data?.status === "already_owned") {
+    const result = Array.isArray(data) ? data[0] : data;
+    const resultStatus =
+        typeof result === "string" ? result : result?.status;
+
+    if (resultStatus === "already_owned") {
         alert("You already own this background.");
-    } else {
+    } else if (
+        resultStatus === "success" ||
+        resultStatus === "claimed" ||
+        resultStatus === "unlocked" ||
+        resultStatus === undefined
+    ) {
         alert("Background successfully added to your collection!");
+    } else {
+        alert(`Claim result: ${resultStatus}`);
     }
 
     await faLoadBackgrounds();
@@ -617,6 +721,16 @@ async function faEquipBackground(backgroundId, button) {
     const client = faGetClient();
 
     if (!client || !faSettingsUser) return;
+
+    // Never allow equipping a background that isn't owned.
+    const owned = faOwnedBackgrounds.some(item =>
+        String(item.background_id) === String(backgroundId)
+    );
+
+    if (!owned) {
+        alert("You do not own this background.");
+        return;
+    }
 
     button.disabled = true;
     button.textContent = "EQUIPPING...";
@@ -643,9 +757,45 @@ async function faEquipBackground(backgroundId, button) {
 
     faEquippedBackground = backgroundId;
 
-    localStorage.setItem("fa_equipped_background", backgroundId);
+    localStorage.setItem(
+        "fa_equipped_background",
+        backgroundId
+    );
 
+    faApplyEquippedBackground();
     await faLoadBackgrounds();
+}
+
+
+/* =========================================
+   APPLY EQUIPPED BACKGROUND
+========================================= */
+
+function faApplyEquippedBackground() {
+    const background = faBackgrounds.find(item =>
+        String(item.id) === String(faEquippedBackground)
+    );
+
+    const imageUrl = background
+        ? background.image_url || background.thumbnail_url
+        : null;
+
+    if (!imageUrl) {
+        document.body.style.backgroundImage = "";
+        document.body.style.backgroundAttachment = "";
+        return;
+    }
+
+    // The image is layered with a dark overlay to keep text readable.
+    const safeUrl = JSON.stringify(imageUrl);
+
+    document.body.style.backgroundImage =
+        `linear-gradient(rgba(7, 10, 16, 0.72), rgba(7, 10, 16, 0.88)), url(${safeUrl})`;
+
+    document.body.style.backgroundAttachment = "fixed";
+    document.body.style.backgroundPosition = "center";
+    document.body.style.backgroundSize = "cover";
+    document.body.style.backgroundRepeat = "no-repeat";
 }
 
 
@@ -654,17 +804,21 @@ async function faEquipBackground(backgroundId, button) {
 ========================================= */
 
 function faInitialiseBackgroundFilters() {
-    document.querySelectorAll("[data-background-filter]").forEach(button => {
-        button.addEventListener("click", () => {
-            faBackgroundFilter = button.dataset.backgroundFilter;
+    document.querySelectorAll("[data-background-filter]")
+        .forEach(button => {
 
-            document.querySelectorAll("[data-background-filter]").forEach(tab => {
-                tab.classList.toggle("active", tab === button);
+            button.addEventListener("click", () => {
+                faBackgroundFilter =
+                    button.dataset.backgroundFilter;
+
+                document.querySelectorAll("[data-background-filter]")
+                    .forEach(tab => {
+                        tab.classList.toggle("active", tab === button);
+                    });
+
+                faRenderBackgrounds();
             });
-
-            faRenderBackgrounds();
         });
-    });
 }
 
 
@@ -673,14 +827,15 @@ function faInitialiseBackgroundFilters() {
 ========================================= */
 
 function faInitialiseSignOut() {
-    document.getElementById("settingsSignOut")
+    faElement("settingsSignOut")
         ?.addEventListener("click", async () => {
 
             const client = faGetClient();
-
             if (!client) return;
 
-            if (!confirm("Are you sure you want to sign out?")) return;
+            if (!confirm("Are you sure you want to sign out?")) {
+                return;
+            }
 
             const { error } = await client.auth.signOut();
 
@@ -699,7 +854,6 @@ function faInitialiseSignOut() {
 ========================================= */
 
 document.addEventListener("DOMContentLoaded", async () => {
-
     faApplySettings();
 
     faInitialiseSettingsNavigation();
@@ -710,9 +864,8 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     faUpdateThemeButtons();
 
-    document.getElementById("resetAllSettings")
+    faElement("resetAllSettings")
         ?.addEventListener("click", faResetPreferences);
 
     await faLoadSettingsAccount();
-
 });
