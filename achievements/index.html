@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Fictional Archive</title>
+
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+<div id="app">
+
+<aside class="sidebar" id="site-sidebar">
+
+    <div class="brand">
+        <div class="brand-symbol">F</div>
+        <div>
+            <h2>FICTIONAL</h2>
+            <span>ARCHIVE</span>
+        </div>
+    </div>
+
+    <div class="sidebar-settings">
+
+        <div class="nav-label">PREFERENCES</div>
+
+        <div class="spoiler-toggle-container">
+            <div class="spoiler-info">
+                <span class="spoiler-icon">🛡</span>
+                <div>
+                    <strong>No-Spoiler Mode</strong>
+                    <small id="spoiler-status">Disabled</small>
+                </div>
+            </div>
+
+            <label class="toggle-switch">
+                <input type="checkbox" id="spoiler-toggle">
+                <span class="toggle-slider"></span>
+            </label>
+        </div>
+
+    </div>
+        
+        <div class="nav-label">MAIN MENU</div>
+
+    <nav>
+        <a href="/fictional-archive/" class="nav-item">Overview</a>
+        <a href="/fictional-archive/universes/" class="nav-item">Universes</a>
+        <a href="/fictional-archive/franchises/" class="nav-item">Franchises</a>
+        <a href="/fictional-archive/characters/" class="nav-item">Characters</a>
+        <a href="/fictional-archive/locations/" class="nav-item">Locations</a>
+        <a href="/fictional-archive/organisations/" class="nav-item">Organisations</a>
+        <a href="/fictional-archive/objects/" class="nav-item">Objects & Artifacts</a>
+    </nav>
+
+    <div class="nav-label">EXPLORE</div>
+
+    <nav>
+        <a href="/fictional-archive/timelines/" class="nav-item">Timelines</a>
+        <a href="/fictional-archive/connections/" class="nav-item">Connections</a>
+        <a href="/fictional-archive/map/" class="nav-item">Earth Explorer</a>
+    </nav>
+
+    <div class="nav-label">ABOUT</div>
+
+    <nav>
+        <a href="/fictional-archive/contact/" class="nav-item">Contact</a>
+        <a href="/fictional-archive/admin/" class="nav-item">Admin</a>
+    </nav>
+    
+</aside>
+
+<div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+<header class="topbar">
+
+<main class="page-content fa-achievements-page">
+
+      <button class="mobile-menu-toggle"
+            id="mobile-menu-toggle"
+            aria-label="Open navigation"
+            aria-controls="site-sidebar"
+            aria-expanded="false">
+        ☰
+    </button>
+  
+    <header class="achievements-header">
+        <div>
+            <span class="eyebrow">FICTIONAL ARCHIVE / PROFILE</span>
+            <h1>Achievements</h1>
+            <p>
+                Your accomplishments across the Fictional Archive.
+            </p>
+        </div>
+
+        <div class="achievement-summary">
+            <span id="achievementUnlockedCount">0</span>
+            <small>ACHIEVEMENTS UNLOCKED</small>
+        </div>
+    </header>
+
+    <section class="achievement-stats">
+
+        <article class="achievement-stat">
+            <span id="achievementTotalCount">0</span>
+            <small>AVAILABLE</small>
+        </article>
+
+        <article class="achievement-stat">
+            <span id="achievementCompletion">0%</span>
+            <small>COMPLETION</small>
+        </article>
+
+        <article class="achievement-stat">
+            <span id="achievementRewardCount">0</span>
+            <small>REWARDS EARNED</small>
+        </article>
+
+    </section>
+
+    <section class="achievement-section">
+
+        <div class="achievement-section-header">
+            <div>
+                <span class="eyebrow">YOUR PROGRESS</span>
+                <h2>Achievement Collection</h2>
+            </div>
+
+            <select id="achievementFilter">
+                <option value="all">All achievements</option>
+                <option value="unlocked">Unlocked</option>
+                <option value="locked">Locked</option>
+                <option value="event">Events</option>
+            </select>
+        </div>
+
+        <div id="achievementGrid" class="achievement-grid">
+            <p>Loading achievements...</p>
+        </div>
+
+    </section>
+
+</main>
+  
+<script src="js/data.js"></script>
+
+<!-- Supabase -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/fictional-archive/js/supabase.js"></script>
+
+<!-- Global functionality -->
+<script src="js/backgrounds.js"></script>
+<script src="/fictional-archive/js/app.js"></script>
+<script src="js/spoiler.js"></script>
+
+</body>
+</html>
