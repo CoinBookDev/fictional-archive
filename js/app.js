@@ -1059,48 +1059,56 @@ root.dataset.faActiveTheme = actualTheme;
         }
     }
 
-    /* =====================================
-       OPEN / CLOSE SETTINGS
-    ===================================== */
+
+/* =====================================
+   OPEN / CLOSE SETTINGS
+===================================== */
 
 function openSettings() {
     settingsPanel.hidden = false;
     document.body.classList.add("fa-settings-open");
-    syncSettingsControls();
 
+    syncSettingsControls();
     loadBackgrounds();
 }
 
-    function closeSettings() {
-        settingsPanel.hidden = true;
-        document.body.classList.remove("fa-settings-open");
-    }
+function closeSettings() {
+    settingsPanel.hidden = true;
+    document.body.classList.remove("fa-settings-open");
+}
 
-    document.getElementById("faOpenSettings")
-        .addEventListener("click", openSettings);
+// Open settings from the account dropdown.
+const settingsLink = accountDropdown.querySelector(
+    'a[href$="/account/settings/"]'
+);
 
-    document.getElementById("faCloseSettings")
-        .addEventListener("click", closeSettings);
-
-    document.getElementById("faDoneSettings")
-        .addEventListener("click", closeSettings);
-
-    settingsPanel.addEventListener("click", event => {
-        if (event.target === settingsPanel) {
-            closeSettings();
-        }
+if (settingsLink) {
+    settingsLink.addEventListener("click", event => {
+        event.preventDefault();
+        closeAccountMenu();
+        openSettings();
     });
+}
 
-    document.getElementById("faResetSettings")
-        .addEventListener("click", () => {
+document.getElementById("faCloseSettings")
+    ?.addEventListener("click", closeSettings);
 
-            settings = { ...DEFAULT_SETTINGS };
+document.getElementById("faDoneSettings")
+    ?.addEventListener("click", closeSettings);
 
-            saveSettings();
-            syncSettingsControls();
+settingsPanel.addEventListener("click", event => {
+    if (event.target === settingsPanel) {
+        closeSettings();
+    }
+});
 
-        });
+document.getElementById("faResetSettings")
+    ?.addEventListener("click", () => {
+        settings = { ...DEFAULT_SETTINGS };
 
+        saveSettings();
+        syncSettingsControls();
+    });
 
     /* =====================================
        ACCOUNT DROPDOWN
