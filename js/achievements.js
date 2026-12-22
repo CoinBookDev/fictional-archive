@@ -16,20 +16,6 @@ document.addEventListener("DOMContentLoaded", () => {
     let selectedAchievement = null;
     let unlockedIds = new Set();
 
-    const iconMap = {
-        trophy: "♜",
-        archive: "▤",
-        users: "♟",
-        star: "★",
-        shield: "⬡",
-        film: "▣",
-        globe: "◎",
-        crown: "♛",
-        book: "▤",
-        flag: "⚑",
-        question: "?"
-    };
-
     function escapeHTML(value) {
         return String(value ?? "").replace(/[&<>"']/g, char => ({
             "&": "&amp;",
@@ -462,14 +448,14 @@ document.addEventListener("DOMContentLoaded", () => {
             ? new Date(item.unlocked_at).toLocaleDateString()
             : null;
 
-        const icon = secret
-            ? "?"
-            : iconMap[item.icon] || item.icon || "★";
+          const icon = secret
+             ? "help-circle"
+             : item.icon || "trophy";
 
         content.innerHTML = `
 
             <div class="achievement-detail-icon ${earned ? "gold" : ""}">
-                ${escapeHTML(icon)}
+                <i data-lucide="${escapeHTML(icon)}"></i>
             </div>
 
             <span class="eyebrow">
@@ -557,7 +543,8 @@ document.addEventListener("DOMContentLoaded", () => {
         `;
 
     }
-
+   
+lucide.createIcons();
 
     /* =====================================
        FILTER EVENTS
