@@ -1,27 +1,34 @@
 
 /* =========================================
    FICTIONAL ARCHIVE
-   ACHIEVEMENTS
+   ACHIEVEMENT GALLERY
 ========================================= */
 
 document.addEventListener("DOMContentLoaded", () => {
 
     const client = window.supabaseClient;
-
     const grid = document.getElementById("achievementGrid");
+    const filter = document.getElementById("achievementFilter");
 
-    if (!grid) return;
-
-    if (!client) {
-        grid.textContent = "Unable to connect to the archive.";
-        return;
-    }
+    if (!grid || !filter) return;
 
     let achievements = [];
-    let unlocked = [];
-    let timelineCount = 0;
+    let selectedAchievement = null;
+    let unlockedIds = new Set();
 
-    const filter = document.getElementById("achievementFilter");
+    const iconMap = {
+        trophy: "♜",
+        archive: "▤",
+        users: "♟",
+        star: "★",
+        shield: "⬡",
+        film: "▣",
+        globe: "◎",
+        crown: "♛",
+        book: "▤",
+        flag: "⚑",
+        question: "?"
+    };
 
     function escapeHTML(value) {
         return String(value ?? "").replace(/[&<>"']/g, char => ({
@@ -33,11 +40,91 @@ document.addEventListener("DOMContentLoaded", () => {
         })[char]);
     }
 
+
+    /* =====================================
+       CREATE DETAIL PANEL
+    ===================================== */
+
+    function createDetailPanel() {
+
+        if (document.getElementById("achievementDetailOverlay")) {
+            return;
+        }
+
+        const overlay = document.createElement("div");
+
+        overlay.id = "achievementDetailOverlay";
+        overlay.className = "achievement-detail-overlay";
+
+        overlay.innerHTML = `
+            <div class="achievement-detail-panel"
+                 role="dialog"
+                 aria-modal="true"
+                 aria-labelledby="achievementDetailTitle">
+
+                <button
+                    class="achievement-detail-close"
+                    id="achievementDetailClose"
+                    aria-label="Close achievement details">
+                    ×
+                </button>
+
+                <div id="achievementDetailContent"></div>
+
+            </div>
+        `;
+
+        document.body.appendChild(overlay);
+
+        overlay.addEventListener("click", event => {
+            if (event.target === overlay) {
+                closeDetailPanel();
+            }
+        });
+
+        document.getElementById(
+            "achievementDetailClose"
+        ).addEventListener("click", closeDetailPanel);
+
+        document.addEventListener("keydown", event => {
+            if (event.key === "Escape") {
+                closeDetailPanel();
+            }
+        });
+    }
+
+
+    function closeDetailPanel() {
+
+        const overlay = document.getElementById(
+            "achievementDetailOverlay"
+        );
+
+        if (overlay) {
+            overlay.classList.remove("active");
+        }
+
+        selectedAchievement = null;
+    }
+
+
+    /* =====================================
+       LOAD ACHIEVEMENTS
+    ===================================== */
+
     async function loadAchievements() {
 
-        grid.textContent = "Loading achievements...";
+        grid.innerHTML = `
+            <p class="achievement-loading">
+                Connecting to the archive...
+            </p>
+        `;
 
         try {
+
+            if (!client) {
+                throw new Error("Supabase client unavailable.");
+            }
 
             const {
                 data: { user },
@@ -47,80 +134,76 @@ document.addEventListener("DOMContentLoaded", () => {
             if (authError) throw authError;
 
             if (!user) {
-                grid.textContent =
-                    "Sign in to view your achievements.";
+                grid.innerHTML = `
+                    <div class="achievement-empty">
+                        Sign in to view your achievements.
+                    </div>
+                `;
                 return;
             }
 
             const [
-                achievementResult,
-                unlockedResult,
-                progressResult
+                galleryResult,
+                inventoryResult
             ] = await Promise.all([
 
-                client
-                    .from("achievements")
-                    .select("*")
-                    .eq("is_published", true),
+                client.rpc("fa_get_achievement_gallery"),
 
                 client
-                    .from("user_achievements")
-                    .select("achievement_id, unlocked_at")
-                    .eq("user_id", user.id),
-
-                client
-                    .from("user_timeline_progress")
-                    .select("event_id")
+                    .from("user_cosmetics")
+                    .select("cosmetic_id", {
+                        count: "exact",
+                        head: true
+                    })
                     .eq("user_id", user.id)
-                    .eq("status", "watched")
 
             ]);
 
-            if (achievementResult.error) {
-                throw achievementResult.error;
+            if (galleryResult.error) {
+                throw galleryResult.error;
             }
 
-            if (unlockedResult.error) {
-                throw unlockedResult.error;
+            if (inventoryResult.error) {
+                throw inventoryResult.error;
             }
 
-            if (progressResult.error) {
-                throw progressResult.error;
-            }
+            achievements = galleryResult.data || [];
 
-            achievements = achievementResult.data || [];
-            unlocked = unlockedResult.data || [];
-            timelineCount = progressResult.data?.length || 0;
+            unlockedIds = new Set(
+                achievements
+                    .filter(item => item.unlocked_at)
+                    .map(item => item.id)
+            );
 
-            renderAchievements();
+            createDetailPanel();
+
+            renderAchievements(inventoryResult.count || 0);
 
         } catch (error) {
 
             console.error("FA achievements error:", error);
 
-            grid.textContent =
-                "Unable to load achievements.";
+            grid.innerHTML = `
+                <div class="achievement-empty">
+                    Unable to load achievements.
+                    <br>
+                    <small>${escapeHTML(error.message)}</small>
+                </div>
+            `;
 
         }
     }
 
 
-    function renderAchievements() {
+    /* =====================================
+       ACHIEVEMENT FILTERING
+    ===================================== */
 
-        const unlockedIds = new Set(
-            unlocked.map(item => item.achievement_id)
-        );
+    function getVisibleAchievements() {
 
-        const visible = achievements.filter(item => {
+        return achievements.filter(item => {
 
             const earned = unlockedIds.has(item.id);
-
-            if (
-                item.achievement_type === "secret" &&
-                !earned
-            ) {
-                return false;
-            }
 
             if (filter.value === "unlocked") {
                 return earned;
@@ -135,17 +218,29 @@ document.addEventListener("DOMContentLoaded", () => {
             }
 
             return true;
+
         });
 
-        const unlockedCount = unlocked.length;
+    }
 
-        const totalCount = achievements.filter(item =>
+
+    /* =====================================
+       RENDER GALLERY
+    ===================================== */
+
+    function renderAchievements(rewardCount = 0) {
+
+        const visible = getVisibleAchievements();
+
+        const unlockedCount = unlockedIds.size;
+
+        const available = achievements.filter(item =>
             item.achievement_type !== "secret" ||
             unlockedIds.has(item.id)
         ).length;
 
-        const completion = totalCount
-            ? Math.round((unlockedCount / totalCount) * 100)
+        const completion = available
+            ? Math.round((unlockedCount / available) * 100)
             : 0;
 
         document.getElementById(
@@ -154,7 +249,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         document.getElementById(
             "achievementTotalCount"
-        ).textContent = totalCount;
+        ).textContent = available;
 
         document.getElementById(
             "achievementCompletion"
@@ -162,116 +257,326 @@ document.addEventListener("DOMContentLoaded", () => {
 
         document.getElementById(
             "achievementRewardCount"
-        ).textContent = "—";
+        ).textContent = rewardCount;
 
         if (!visible.length) {
+
             grid.innerHTML = `
                 <div class="achievement-empty">
                     No achievements found.
                 </div>
             `;
+
             return;
         }
 
         grid.innerHTML = visible.map(item => {
 
             const earned = unlockedIds.has(item.id);
+            const secret = item.achievement_type === "secret" && !earned;
 
-            let progress = 0;
+            const icon = secret
+                ? "?"
+                : iconMap[item.icon] || item.icon || "★";
 
-            if (
-                item.rule_type === "timeline_events_watched"
-            ) {
-                progress = Math.min(
-                    timelineCount,
-                    item.rule_value
-                );
-            }
+            const title = secret
+                ? "Secret achievement"
+                : item.name;
 
-            const percentage = item.rule_value
-                ? Math.min(
-                    100,
-                    Math.round(
-                        (progress / item.rule_value) * 100
-                    )
-                )
-                : 0;
-
-            const progressText = earned
-                ? "COMPLETED"
-                : item.achievement_type === "event"
-                    ? "SPECIAL EVENT"
-                    : item.rule_value
-                        ? `${progress} / ${item.rule_value}`
-                        : "NOT YET UNLOCKED";
-
-            const date = unlocked.find(
-                record => record.achievement_id === item.id
-            )?.unlocked_at;
-
-            const dateText = date
-                ? new Date(date).toLocaleDateString()
-                : "";
+            const description = secret
+                ? "A hidden achievement."
+                : item.description;
 
             return `
-                <article class="
-                    achievement-card
-                    ${earned ? "unlocked" : "locked"}
-                ">
+                <button
+                    type="button"
+                    class="
+                        achievement-tile
+                        ${earned ? "unlocked" : "locked"}
+                        ${secret ? "secret" : ""}
+                    "
+                    data-achievement-id="${escapeHTML(item.id)}"
+                    title="${escapeHTML(title)}: ${escapeHTML(description)}"
+                    aria-label="${escapeHTML(title)}">
 
-                    <div class="achievement-icon">
-                        <span>${escapeHTML(item.icon)}</span>
-                    </div>
+                    <span class="achievement-tile-icon">
+                        ${escapeHTML(icon)}
+                    </span>
 
-                    <div class="achievement-information">
+                    <span class="achievement-tile-indicator">
+                        ${earned ? "✓" : ""}
+                    </span>
 
-                        <div class="achievement-category">
-                            ${escapeHTML(item.category)}
-                        </div>
-
-                        <h3>${escapeHTML(item.name)}</h3>
-
-                        <p>
-                            ${escapeHTML(item.description)}
-                        </p>
-
-                        <div class="achievement-progress">
-
-                            <div class="achievement-progress-label">
-                                <span>${progressText}</span>
-                                <span>${earned ? "100%" : percentage + "%"}</span>
-                            </div>
-
-                            <div class="achievement-progress-track">
-                                <div
-                                    class="achievement-progress-fill"
-                                    style="width: ${
-                                        earned ? 100 : percentage
-                                    }%"
-                                ></div>
-                            </div>
-
-                        </div>
-
-                        <div class="achievement-footer">
-                            <span>
-                                ${earned ? "UNLOCKED" : "IN PROGRESS"}
-                            </span>
-
-                            <span>${escapeHTML(dateText)}</span>
-                        </div>
-
-                    </div>
-
-                </article>
+                </button>
             `;
 
         }).join("");
 
+        grid.querySelectorAll(".achievement-tile").forEach(tile => {
+
+            tile.addEventListener("click", () => {
+                openDetailPanel(tile.dataset.achievementId);
+            });
+
+        });
+
     }
 
 
-    filter.addEventListener("change", renderAchievements);
+    /* =====================================
+       LOAD REWARD DETAILS
+    ===================================== */
+
+    async function getRewards(achievementId) {
+
+        const { data, error } = await client
+            .from("achievement_rewards")
+            .select("cosmetic_id, collection_id")
+            .eq("achievement_id", achievementId);
+
+        if (error) {
+            console.error("Achievement reward error:", error);
+            return [];
+        }
+
+        const rewards = data || [];
+
+        const cosmeticIds = rewards
+            .map(item => item.cosmetic_id)
+            .filter(Boolean);
+
+        const collectionIds = rewards
+            .map(item => item.collection_id)
+            .filter(Boolean);
+
+        let result = [];
+
+        if (cosmeticIds.length) {
+
+            const { data: cosmetics } = await client
+                .from("cosmetics")
+                .select("id, name, cosmetic_type, rarity")
+                .in("id", cosmeticIds);
+
+            result.push(...(cosmetics || []));
+
+        }
+
+        if (collectionIds.length) {
+
+            const { data: collections } = await client
+                .from("cosmetic_collections")
+                .select("id, name, description")
+                .in("id", collectionIds);
+
+            for (const collection of collections || []) {
+
+                result.push({
+                    name: collection.name,
+                    cosmetic_type: "collection",
+                    description: collection.description
+                });
+
+            }
+
+        }
+
+        return result;
+    }
+
+
+    /* =====================================
+       DETAIL PANEL
+    ===================================== */
+
+    async function openDetailPanel(id) {
+
+        const item = achievements.find(
+            achievement => achievement.id === id
+        );
+
+        if (!item) return;
+
+        selectedAchievement = item;
+
+        const earned = unlockedIds.has(item.id);
+        const secret = item.achievement_type === "secret" && !earned;
+
+        const overlay = document.getElementById(
+            "achievementDetailOverlay"
+        );
+
+        const content = document.getElementById(
+            "achievementDetailContent"
+        );
+
+        overlay.classList.add("active");
+
+        content.innerHTML = `
+            <div class="achievement-detail-loading">
+                Loading achievement details...
+            </div>
+        `;
+
+        let progress = 0;
+        let target = 0;
+        let progressLabel = "Special achievement";
+
+        if (!secret) {
+
+            if (item.rule_type === "timeline_events_watched") {
+
+                progress = Number(item.watched_events_count || 0);
+                target = Number(item.rule_value || 0);
+
+                progressLabel = `${Math.min(progress, target)} / ${target} events watched`;
+
+            } else if (
+                item.rule_type === "all_required_events_watched"
+            ) {
+
+                progress = Number(item.watched_required_events_count || 0);
+                target = Number(item.required_events_count || 0);
+
+                progressLabel = `${progress} / ${target} required events watched`;
+
+            } else if (item.achievement_type === "event") {
+
+                progressLabel = earned
+                    ? "Event achievement completed"
+                    : "Special event achievement";
+
+            }
+
+        }
+
+        const percentage = target
+            ? Math.min(100, Math.round((progress / target) * 100))
+            : earned ? 100 : 0;
+
+        const rewards = secret
+            ? []
+            : await getRewards(item.id);
+
+        const dateText = item.unlocked_at
+            ? new Date(item.unlocked_at).toLocaleDateString()
+            : null;
+
+        const icon = secret
+            ? "?"
+            : iconMap[item.icon] || item.icon || "★";
+
+        content.innerHTML = `
+
+            <div class="achievement-detail-icon ${earned ? "gold" : ""}">
+                ${escapeHTML(icon)}
+            </div>
+
+            <span class="eyebrow">
+                ${escapeHTML(secret ? "CLASSIFIED" : item.category)}
+            </span>
+
+            <h2 id="achievementDetailTitle">
+                ${escapeHTML(secret ? "Unknown Achievement" : item.name)}
+            </h2>
+
+            <p class="achievement-detail-description">
+                ${escapeHTML(secret
+                    ? "This achievement has not yet been discovered."
+                    : item.description)}
+            </p>
+
+            <div class="achievement-detail-status">
+                <span class="${earned ? "status-earned" : "status-locked"}">
+                    ${earned ? "ACHIEVEMENT UNLOCKED" : "NOT YET UNLOCKED"}
+                </span>
+                ${dateText ? `
+                    <span>Unlocked ${escapeHTML(dateText)}</span>
+                ` : ""}
+            </div>
+
+            ${!secret && target ? `
+
+                <div class="achievement-detail-progress">
+
+                    <div class="achievement-detail-progress-heading">
+                        <span>PROGRESS</span>
+                        <span>${percentage}%</span>
+                    </div>
+
+                    <div class="achievement-progress-track">
+                        <div
+                            class="achievement-progress-fill"
+                            style="width:${earned ? 100 : percentage}%">
+                        </div>
+                    </div>
+
+                    <p>${escapeHTML(progressLabel)}</p>
+
+                </div>
+
+            ` : ""}
+
+            ${!secret && item.achievement_type === "event" ? `
+                <div class="achievement-detail-requirement">
+                    <span class="eyebrow">UNLOCK TYPE</span>
+                    <p>Special event achievement. Awarded by an administrator.</p>
+                </div>
+            ` : ""}
+
+            ${!secret ? `
+
+                <div class="achievement-detail-rewards">
+
+                    <span class="eyebrow">REWARDS</span>
+
+                    ${rewards.length ? rewards.map(reward => `
+                        <div class="achievement-reward-item">
+                            <span class="reward-symbol">◇</span>
+                            <div>
+                                <strong>${escapeHTML(reward.name)}</strong>
+                                <small>
+                                    ${escapeHTML(
+                                        reward.cosmetic_type === "collection"
+                                            ? "Cosmetic collection"
+                                            : reward.cosmetic_type
+                                    )}
+                                </small>
+                            </div>
+                        </div>
+                    `).join("") : `
+                        <p class="achievement-no-rewards">
+                            No rewards attached.
+                        </p>
+                    `}
+
+                </div>
+
+            ` : ""}
+
+        `;
+
+    }
+
+
+    /* =====================================
+       FILTER EVENTS
+    ===================================== */
+
+    filter.addEventListener("change", () => {
+
+        const rewardCount = document.getElementById(
+            "achievementRewardCount"
+        ).textContent;
+
+        renderAchievements(Number(rewardCount) || 0);
+
+    });
+
+
+    /* =====================================
+       INITIALIZE
+    ===================================== */
 
     loadAchievements();
 
