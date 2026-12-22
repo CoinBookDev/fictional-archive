@@ -261,9 +261,9 @@ document.addEventListener("DOMContentLoaded", () => {
             const earned = unlockedIds.has(item.id);
             const secret = item.achievement_type === "secret" && !earned;
 
-            const icon = secret
-                ? "?"
-                item.icon || "trophy"
+const icon = secret
+    ? "help-circle"
+    : item.icon || "trophy";
 
             const title = secret
                 ? "Secret achievement"
@@ -285,9 +285,9 @@ document.addEventListener("DOMContentLoaded", () => {
                     title="${escapeHTML(title)}: ${escapeHTML(description)}"
                     aria-label="${escapeHTML(title)}">
 
-                    <span class="achievement-tile-icon">
-                        ${escapeHTML(icon)}
-                    </span>
+<span class="achievement-tile-icon">
+    <i data-lucide="${escapeHTML(icon)}"></i>
+</span>
 
                     <span class="achievement-tile-indicator">
                         ${earned ? "✓" : ""}
@@ -297,6 +297,8 @@ document.addEventListener("DOMContentLoaded", () => {
             `;
 
         }).join("");
+
+       lucide.createIcons();
 
         grid.querySelectorAll(".achievement-tile").forEach(tile => {
 
@@ -542,9 +544,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
         `;
 
+      lucide.createIcons();
+
     }
-   
-lucide.createIcons();
 
     /* =====================================
        FILTER EVENTS
