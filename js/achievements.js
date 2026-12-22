@@ -263,7 +263,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
             const icon = secret
                 ? "?"
-                : iconMap[item.icon] || item.icon || "★";
+                item.icon || "trophy"
 
             const title = secret
                 ? "Secret achievement"
