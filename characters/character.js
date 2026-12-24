@@ -67,6 +67,36 @@ function isSpoilerProtectionEnabled() {
 }
 
 /* =========================================
+   DOOMSDAY VIEWING STATUS
+========================================= */
+
+async function hasWatchedDoomsday() {
+
+    const {
+        data: { user },
+        error: userError
+    } = await window.supabaseClient.auth.getUser();
+
+    if (userError || !user) {
+        return false;
+    }
+
+    const { data, error } = await window.supabaseClient
+        .from("user_timeline_progress")
+        .select("event_id")
+        .eq("user_id", user.id)
+        .eq("event_id", 39)
+        .eq("status", "watched")
+        .limit(1);
+
+    if (error) {
+        console.error("DOOMSDAY STATUS ERROR:", error);
+        return false;
+    }
+
+    return data.length > 0;
+}
+/* =========================================
    LOAD CHARACTER STATE HISTORY
 
    Each character incarnation has its own
@@ -305,6 +335,20 @@ async function loadCharacter() {
             return;
         }
 
+              /* DOOMSDAY CHARACTER VISIBILITY */
+
+        const doomsdayWatched = await hasWatchedDoomsday();
+
+        if (character.post_doomsday !== doomsdayWatched) {
+
+            characterName.textContent = "Character unavailable";
+
+            characterDescription.textContent =
+                "This character is not available with your current viewing progress.";
+
+            return;
+        }
+       
         console.log("Character loaded:", character);
 
         /* FORMAT NAME */
