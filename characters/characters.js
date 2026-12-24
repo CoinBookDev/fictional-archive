@@ -103,7 +103,11 @@ async function loadCharacters() {
             throw error;
         }
 
-        allCharacters = data || [];
+               const doomsdayWatched = await hasWatchedDoomsday();
+
+        allCharacters = (data || []).filter(character =>
+            character.post_doomsday === doomsdayWatched
+        );
 
         // Sort by surname, then first name
 
