@@ -30,6 +30,36 @@ let filteredCharacters = [];
 let currentPage = 1;
 const pageSize = 50;
 
+/* =========================================
+   DOOMSDAY VIEWING STATUS
+========================================= */
+
+async function hasWatchedDoomsday() {
+
+    const {
+        data: { user },
+        error: userError
+    } = await window.supabaseClient.auth.getUser();
+
+    if (userError || !user) {
+        return false;
+    }
+
+    const { data, error } = await window.supabaseClient
+        .from("user_timeline_progress")
+        .select("event_id")
+        .eq("user_id", user.id)
+        .eq("event_id", 39)
+        .eq("status", "watched")
+        .limit(1);
+
+    if (error) {
+        console.error("DOOMSDAY STATUS ERROR:", error);
+        return false;
+    }
+
+    return data.length > 0;
+}
 
 /* =========================================
    NAME FORMATTING
