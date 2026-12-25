@@ -150,7 +150,7 @@ document.addEventListener("DOMContentLoaded", () => {
     ===================================== */
 
     const DEFAULT_SETTINGS = {
-        theme: "dark",
+        theme: "system",
         textSize: "medium",
         density: "comfortable",
         reducedMotion: false
