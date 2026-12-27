@@ -147,19 +147,27 @@
 
                 <div class="timeline-controls">
 
-                    <div class="view-switch">
+<div class="view-switch" role="group" aria-label="Timeline view">
 
-                        <button class="view-button active"
-                                data-order="chronological">
-                            CHRONOLOGICAL
-                        </button>
+    <button class="view-button active"
+            type="button"
+            data-view="catalogue">
+        CATALOGUE
+    </button>
 
-                        <button class="view-button"
-                                data-order="release">
-                            RELEASE ORDER
-                        </button>
+    <button class="view-button"
+            type="button"
+            data-view="chronological">
+        CHRONOLOGICAL
+    </button>
 
-                    </div>
+    <button class="view-button"
+            type="button"
+            data-view="multiverse">
+        MULTIVERSE
+    </button>
+
+</div>
 
                     <div class="zoom-controls">
 
@@ -274,53 +282,85 @@
 
 </div>
 
-            <div class="timeline-viewport" id="timelineViewport">
+<div class="timeline-viewport" id="timelineViewport">
 
-                <div class="timeline-canvas" id="timelineCanvas">
+    <div class="timeline-canvas" id="timelineCanvas">
 
-                    <div class="timeline-structure">
+        <!-- CATALOGUE VIEW -->
+        <section class="timeline-view catalogue-view active"
+                 id="catalogueView">
 
-                        <div class="saga-bar">
+            <div class="view-heading">
+                <div>
+                    <span class="view-eyebrow">ARCHIVE INDEX / 001</span>
+                    <h2>MCU Catalogue</h2>
+                    <p>Browse archived productions and historical records.</p>
+                </div>
+            </div>
 
-                            <div class="saga-information">
-                                <span>MARVEL CINEMATIC UNIVERSE</span>
-                                <strong>MCU CHRONOLOGY</strong>
-                            </div>
+            <div id="catalogueEvents" class="catalogue-groups"></div>
 
-                            <span class="saga-years">ARCHIVED EVENTS</span>
+        </section>
 
-                        </div>
 
-                        <div class="phase-track" id="phaseTrack"></div>
+        <!-- CHRONOLOGICAL VIEW -->
+        <section class="timeline-view chronological-view"
+                 id="chronologicalView"
+                 hidden>
 
-                        <div class="timeline-track-label">
-                            <span>EVENT CHRONOLOGY</span>
-                            <span id="timelineModeLabel">
-                                CHRONOLOGICAL ORDER
-                            </span>
-                        </div>
+            <div class="timeline-structure">
 
+                <div class="saga-bar">
+                    <div class="saga-information">
+                        <span>MARVEL CINEMATIC UNIVERSE</span>
+                        <strong>MCU CHRONOLOGY</strong>
                     </div>
 
+                    <span class="saga-years">ARCHIVED EVENTS</span>
+                </div>
 
-                    <div class="timeline-track">
+                <div class="phase-track" id="phaseTrack"></div>
 
-                        <div class="timeline-line"></div>
-
-                        <div class="timeline-events"
-                             id="timelineEvents">
-
-                        </div>
-
-                    </div>
-
-                    <div class="timeline-end-label">
-                        END OF CURRENT DATASET
-                    </div>
-
+                <div class="timeline-track-label">
+                    <span>EVENT CHRONOLOGY</span>
+                    <span id="timelineModeLabel">CHRONOLOGICAL ORDER</span>
                 </div>
 
             </div>
+
+            <div class="timeline-track vertical-track">
+                <div class="timeline-line"></div>
+                <div class="timeline-events vertical-events"
+                     id="timelineEvents"></div>
+            </div>
+
+            <div class="timeline-end-label">
+                END OF CURRENT DATASET
+            </div>
+
+        </section>
+
+
+        <!-- MULTIVERSE VIEW -->
+        <section class="timeline-view multiverse-view"
+                 id="multiverseView"
+                 hidden>
+
+            <div class="view-heading">
+                <div>
+                    <span class="view-eyebrow">REALITY ANALYSIS / 003</span>
+                    <h2>Multiverse Overview</h2>
+                    <p>Explore archived events by their assigned reality.</p>
+                </div>
+            </div>
+
+            <div id="multiverseEvents" class="reality-groups"></div>
+
+        </section>
+
+    </div>
+
+</div>
 
 
             <div class="timeline-footer">
