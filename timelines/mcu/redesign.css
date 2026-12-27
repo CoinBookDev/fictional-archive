@@ -668,3 +668,361 @@
         animation-duration: .01ms !important;
     }
 }
+/* =========================================
+   THREE-VIEW TIMELINE SYSTEM
+========================================= */
+
+.timeline-view {
+    width: 100%;
+    min-height: 500px;
+    padding: 28px;
+}
+
+.timeline-view[hidden] {
+    display: none !important;
+}
+
+.view-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 20px;
+    margin-bottom: 30px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid #29313d;
+}
+
+.view-eyebrow {
+    color: #b7a17b;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 1.8px;
+}
+
+.view-heading h2 {
+    margin: 8px 0;
+    color: #f0eee9;
+    font-family: "Playfair Display", serif;
+    font-size: 25px;
+    font-weight: 500;
+}
+
+.view-heading p {
+    margin: 0;
+    color: #929eae;
+    font-size: 12px;
+}
+
+
+/* =========================================
+   CATALOGUE VIEW
+========================================= */
+
+.catalogue-groups {
+    display: flex;
+    flex-direction: column;
+    gap: 38px;
+}
+
+.catalogue-group-heading,
+.reality-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 17px;
+    padding-bottom: 11px;
+    border-bottom: 1px solid #303b49;
+}
+
+.catalogue-group-heading h3,
+.reality-heading h3 {
+    margin: 0;
+    color: #e8e2d6;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 1px;
+}
+
+.catalogue-group-heading span,
+.reality-heading span {
+    color: #8994a4;
+    font-size: 9px;
+    letter-spacing: 1px;
+}
+
+.catalogue-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+    gap: 18px;
+}
+
+.catalogue-card {
+    min-width: 0;
+    overflow: hidden;
+    background: #151b25;
+    border: 1px solid #303b49;
+    border-radius: 7px;
+    transition: border-color .2s ease, transform .2s ease;
+}
+
+.catalogue-card:hover {
+    transform: translateY(-4px);
+    border-color: #8d7958;
+}
+
+.catalogue-card-open {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.catalogue-artwork {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 245px;
+    overflow: hidden;
+    background: linear-gradient(135deg, #242e3b, #111720);
+}
+
+.catalogue-artwork img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 25%;
+    transition: transform .3s ease;
+}
+
+.catalogue-card:hover .catalogue-artwork img {
+    transform: scale(1.04);
+}
+
+.catalogue-card-information {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    min-height: 112px;
+    padding: 12px;
+}
+
+.catalogue-card-type {
+    color: #c5a46d;
+    font-size: 8px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+.catalogue-card-information h3 {
+    margin: 8px 0;
+    color: #eeeae2;
+    font-size: 12px;
+    line-height: 1.45;
+}
+
+.catalogue-card-date {
+    margin-top: auto;
+    color: #929eae;
+    font-size: 10px;
+}
+
+.catalogue-card-status {
+    margin-top: 7px;
+    color: #788597;
+    font-size: 8px;
+    letter-spacing: 1px;
+}
+
+.catalogue-card .event-progress {
+    padding: 10px 12px 12px;
+    border-top: 1px solid #293443;
+}
+
+
+/* =========================================
+   CHRONOLOGICAL VIEW
+========================================= */
+
+.chronological-view .timeline-track {
+    min-height: 0;
+    padding: 0;
+}
+
+.chronological-view .vertical-track {
+    position: relative;
+    min-height: 0;
+}
+
+.chronological-view .timeline-line {
+    top: 0;
+    bottom: 0;
+    left: 31px;
+    right: auto;
+    width: 2px;
+    height: auto;
+    background: linear-gradient(
+        180deg,
+        transparent,
+        #a28a5d 5%,
+        #a28a5d 95%,
+        transparent
+    );
+}
+
+.chronological-view .vertical-events {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 22px;
+    width: 100%;
+    min-width: 0;
+    height: auto;
+    padding: 20px 20px 30px 68px;
+}
+
+.chronological-view .timeline-event {
+    position: relative;
+    flex: 0 0 auto;
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    padding: 0;
+}
+
+.chronological-view .event-connector,
+.chronological-view .event-node {
+    display: none;
+}
+
+.chronological-view .event-card {
+    position: relative;
+    top: auto;
+    bottom: auto;
+    left: auto;
+    width: min(100%, 620px);
+    min-height: 0;
+    height: auto;
+}
+
+.chronological-view .event-year {
+    position: relative;
+    display: block;
+    margin-top: 7px;
+    color: #929eae;
+    font-size: 9px;
+    letter-spacing: 1px;
+}
+
+.chronological-view .event-progress {
+    width: min(100%, 620px);
+    margin-top: 8px;
+}
+
+.chronological-view .episode-group {
+    width: min(100%, 620px);
+}
+
+.chronological-view .episode-group-card {
+    width: 100%;
+}
+
+.chronological-view .episode-group-dropdown {
+    position: relative;
+    width: 100%;
+}
+
+
+/* =========================================
+   MULTIVERSE VIEW
+========================================= */
+
+.multiverse-view .view-heading {
+    margin-bottom: 28px;
+}
+
+.reality-groups {
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+}
+
+.reality-group {
+    padding: 20px;
+    background: rgba(17, 23, 32, .55);
+    border: 1px solid #303b49;
+    border-radius: 8px;
+}
+
+.reality-event-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));
+    gap: 15px;
+}
+
+.reality-event-list .catalogue-card {
+    max-width: 260px;
+}
+
+
+/* =========================================
+   VIEW SWITCH
+========================================= */
+
+.view-switch {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+}
+
+.view-switch .view-button {
+    white-space: nowrap;
+}
+
+
+/* =========================================
+   RESPONSIVE
+========================================= */
+
+@media (max-width: 700px) {
+
+    .timeline-view {
+        padding: 18px 13px;
+    }
+
+    .catalogue-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .catalogue-artwork {
+        height: 205px;
+    }
+
+    .reality-group {
+        padding: 13px;
+    }
+
+    .reality-event-list {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .chronological-view .vertical-events {
+        padding-left: 52px;
+        padding-right: 10px;
+    }
+
+    .chronological-view .timeline-line {
+        left: 22px;
+    }
+
+    .view-heading h2 {
+        font-size: 21px;
+    }
+
