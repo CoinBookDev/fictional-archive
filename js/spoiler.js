@@ -1,6 +1,16 @@
+
 /* =========================================
    FA: NO-SPOILER MODE
 ========================================= */
+
+// Global spoiler preference
+window.FA_Spoilers = {
+
+    isEnabled() {
+        return localStorage.getItem("fa_no_spoiler") === "true";
+    }
+
+};
 
 document.addEventListener("DOMContentLoaded", () => {
 
@@ -10,10 +20,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!toggle || !status) return;
 
     // Load saved preference
-    const savedPreference =
-        localStorage.getItem("fa_no_spoiler") === "true";
-
-    toggle.checked = savedPreference;
+    toggle.checked = window.FA_Spoilers.isEnabled();
 
     updateStatus();
 
