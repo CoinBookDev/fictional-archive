@@ -16,6 +16,7 @@ let currentTimeline = null;
 let currentUser = null;
 let eventProgress = {};
 
+let currentView = "catalogue";
 let currentOrder = "chronological";
 let currentType = "all";
 let enabledStatuses = new Set(["published", "future"]);
@@ -55,6 +56,12 @@ const subFranchiseCheckboxes =
 const clearSubFranchiseFilters =
     document.getElementById("clearSubFranchiseFilters");
 
+const catalogueView = document.getElementById("catalogueView");
+const chronologicalView = document.getElementById("chronologicalView");
+const multiverseView = document.getElementById("multiverseView");
+
+const catalogueEvents = document.getElementById("catalogueEvents");
+const multiverseEvents = document.getElementById("multiverseEvents");
 
 /* =========================================
    CATEGORY SYSTEM
@@ -777,26 +784,274 @@ function createTimelineEvent(event, index) {
 
 }
 
+/* =========================================
+   CATALOGUE VIEW
+========================================= */
+
+function getCatalogueGroup(event) {
+
+    // Use phase data if it exists. Otherwise group by release year.
+    const phase = event.phaseName || event.phase;
+
+    if (phase !== null && phase !== undefined && String(phase).trim()) {
+        return `PHASE ${phase}`;
+    }
+
+    const date = String(event.releaseDate || "");
+    const year = date.match(/\b\d{4}\b/);
+
+    return year ? year[0] : "UNDATED RECORDS";
+}
+
+
+function createCatalogueCard(event) {
+
+    const type = getNormalizedType(event.type);
+    const status = (event.status || "draft").toUpperCase();
+
+    const card = document.createElement("article");
+    card.className = `catalogue-card ${getTypeClass(type)}`;
+    card.dataset.id = event.id;
+
+    const openButton = document.createElement("button");
+    openButton.type = "button";
+    openButton.className = "catalogue-card-open";
+    openButton.addEventListener("click", () => openEvent(event.id));
+
+    openButton.appendChild(createArtwork(event, "catalogue-artwork"));
+
+    const information = document.createElement("div");
+    information.className = "catalogue-card-information";
+
+    const category = document.createElement("span");
+    category.className = "catalogue-card-type";
+    category.textContent = getTypeLabel(type);
+
+    const title = document.createElement("h3");
+    title.textContent = event.title || "Untitled record";
+
+    const date = document.createElement("span");
+    date.className = "catalogue-card-date";
+    date.textContent = event.releaseDate || formatYear(event);
+
+    const state = document.createElement("span");
+    state.className = "catalogue-card-status";
+    state.textContent = status;
+
+    information.append(category, title, date, state);
+    openButton.appendChild(information);
+
+    card.append(openButton, createProgressControl(event));
+
+    return card;
+}
+
+
+function renderCatalogue(events) {
+
+    catalogueEvents.innerHTML = "";
+
+    if (!events.length) {
+        catalogueEvents.innerHTML =
+            '<div class="timeline-message">NO RECORDS FOUND</div>';
+        return;
+    }
+
+    const groups = new Map();
+
+    TimelineEngine.sortByRelease(events).forEach(event => {
+
+        const label = getCatalogueGroup(event);
+
+        if (!groups.has(label)) {
+            groups.set(label, []);
+        }
+
+        groups.get(label).push(event);
+
+    });
+
+    groups.forEach((groupEvents, label) => {
+
+        const section = document.createElement("section");
+        section.className = "catalogue-group";
+
+        const heading = document.createElement("div");
+        heading.className = "catalogue-group-heading";
+
+        const title = document.createElement("h3");
+        title.textContent = label;
+
+        const count = document.createElement("span");
+        count.textContent = `${groupEvents.length} RECORDS`;
+
+        heading.append(title, count);
+
+        const grid = document.createElement("div");
+        grid.className = "catalogue-grid";
+
+        groupEvents.forEach(event => {
+            grid.appendChild(createCatalogueCard(event));
+        });
+
+        section.append(heading, grid);
+        catalogueEvents.appendChild(section);
+
+    });
+
+}
+/* =========================================
+   MULTIVERSE VIEW
+========================================= */
+
+function renderMultiverse(events) {
+
+    multiverseEvents.innerHTML = "";
+
+    if (!events.length) {
+        multiverseEvents.innerHTML =
+            '<div class="timeline-message">NO RECORDS FOUND</div>';
+        return;
+    }
+
+    const realities = new Map();
+
+    events.forEach(event => {
+
+        const reality = event.realityId === null ||
+                        event.realityId === undefined
+            ? "unassigned"
+            : String(event.realityId);
+
+        if (!realities.has(reality)) {
+            realities.set(reality, []);
+        }
+
+        realities.get(reality).push(event);
+
+    });
+
+    realities.forEach((realityEvents, realityId) => {
+
+        const section = document.createElement("section");
+        section.className = "reality-group";
+
+        const heading = document.createElement("div");
+        heading.className = "reality-heading";
+
+        const title = document.createElement("h3");
+        title.textContent = realityId === "unassigned"
+            ? "UNASSIGNED REALITY"
+            : `REALITY ${realityId}`;
+
+        const count = document.createElement("span");
+        count.textContent = `${realityEvents.length} RECORDS`;
+
+        heading.append(title, count);
+
+        const grid = document.createElement("div");
+        grid.className = "reality-event-list";
+
+        realityEvents.forEach(event => {
+            grid.appendChild(createCatalogueCard(event));
+        });
+
+        section.append(heading, grid);
+        multiverseEvents.appendChild(section);
+
+    });
+
+}
 
 /* =========================================
-   RENDER TIMELINE
+   VIEW CONTROLLER
 ========================================= */
 
 function renderTimeline() {
 
     const events = getFilteredEvents();
+
+    // Update the visible view.
+    catalogueView.hidden = currentView !== "catalogue";
+    chronologicalView.hidden = currentView !== "chronological";
+    multiverseView.hidden = currentView !== "multiverse";
+
+    catalogueView.classList.toggle(
+        "active",
+        currentView === "catalogue"
+    );
+
+    chronologicalView.classList.toggle(
+        "active",
+        currentView === "chronological"
+    );
+
+    multiverseView.classList.toggle(
+        "active",
+        currentView === "multiverse"
+    );
+
+    // Render the selected presentation.
+    if (currentView === "catalogue") {
+
+        renderCatalogue(events);
+
+    } else if (currentView === "chronological") {
+
+        renderChronological(events);
+
+    } else if (currentView === "multiverse") {
+
+        renderMultiverse(events);
+
+    }
+
+    timelineCount.textContent = `${events.length} RECORDS`;
+
+    // Close the panel if its event is no longer visible.
+    if (
+        selectedEvent &&
+        !events.some(event =>
+            String(event.id) === String(selectedEvent)
+        )
+    ) {
+        closePanel();
+    }
+
+    // Restore selection styling.
+    if (selectedEvent) {
+
+        const selectedNode = document.querySelector(
+            `[data-id="${selectedEvent}"]`
+        );
+
+        if (selectedNode) {
+            selectedNode.classList.add("selected");
+        }
+
+    }
+
+}
+
+
+/* =========================================
+   CHRONOLOGICAL VIEW
+========================================= */
+
+function renderChronological(events) {
+
     const items = getTimelineItems(events);
 
     timelineEvents.innerHTML = "";
 
-    if (items.length === 0) {
+    if (!items.length) {
 
         const message = document.createElement("div");
-
         message.className = "timeline-message";
         message.textContent = "NO RECORDS FOUND";
 
         timelineEvents.appendChild(message);
+        return;
 
     }
 
@@ -817,38 +1072,6 @@ function renderTimeline() {
         }
 
     });
-
-    const groupedCount = items.filter(
-        item => item.kind === "episode-group"
-    ).length;
-
-    timelineCount.textContent =
-        `${events.length} RECORDS · ${groupedCount} EPISODE GROUPS`;
-
-    // CLOSE PANEL IF SELECTED EVENT IS NO LONGER VISIBLE
-    if (
-        selectedEvent &&
-        !events.some(event => String(event.id) === String(selectedEvent))
-    ) {
-        closePanel();
-    }
-
-    // RESTORE SELECTED EVENT
-    if (selectedEvent) {
-
-        const selectedNode =
-            document.querySelector(
-                `.timeline-event[data-id="${selectedEvent}"]`
-            ) ||
-            document.querySelector(
-                `.episode-row[data-id="${selectedEvent}"]`
-            );
-
-        if (selectedNode) {
-            selectedNode.classList.add("selected");
-        }
-
-    }
 
 }
 
@@ -1054,29 +1277,23 @@ document.addEventListener("keydown", event => {
 
 
 /* =========================================
-   ORDER SWITCH
+   VIEW SWITCH
 ========================================= */
 
 document.querySelectorAll(".view-button").forEach(button => {
 
     button.addEventListener("click", () => {
 
+        currentView = button.dataset.view;
+
         document.querySelectorAll(".view-button").forEach(item => {
-            item.classList.remove("active");
+            item.classList.toggle("active", item === button);
         });
-
-        button.classList.add("active");
-
-        currentOrder = button.dataset.order;
-
-        document.getElementById("timelineModeLabel").textContent =
-            currentOrder === "chronological"
-                ? "CHRONOLOGICAL ORDER"
-                : "RELEASE ORDER";
 
         closePanel();
         renderTimeline();
 
+        timelineViewport.scrollTop = 0;
         timelineViewport.scrollLeft = 0;
 
     });
