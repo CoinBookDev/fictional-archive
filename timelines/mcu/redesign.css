@@ -1081,11 +1081,14 @@
 }
 
 #catalogueView .catalogue-artwork {
+    position: relative;
+    display: block;
     width: 100%;
-    height: auto;
-    aspect-ratio: 2 / 3;
+    height: 155px;
+    aspect-ratio: auto;
     flex: none;
     overflow: hidden;
+    background: linear-gradient(135deg, #242e3b, #111720);
 }
 
 #catalogueView .catalogue-artwork img {
@@ -1477,6 +1480,10 @@
         width: 65px;
         flex-basis: 65px;
     }
+
+   #catalogueView .catalogue-artwork {
+    height: 125px;
+}
 
 }
 
