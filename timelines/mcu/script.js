@@ -858,6 +858,250 @@ function createCatalogueCard(event) {
     return card;
 }
 
+function groupCatalogueEpisodes(events) {
+
+    const items = [];
+    const groups = new Map();
+
+    events.forEach(event => {
+
+        const isEpisode =
+            getNormalizedType(event.type) === "episode" &&
+            event.seriesId &&
+            Number.isInteger(event.seasonNumber);
+
+        if (!isEpisode) {
+            items.push({ kind: "event", event });
+            return;
+        }
+
+        const key = `${event.seriesId}-${event.seasonNumber}`;
+
+        if (!groups.has(key)) {
+
+            const group = {
+                kind: "episode-group",
+                seriesId: event.seriesId,
+                seasonNumber: event.seasonNumber,
+                episodes: [],
+                position: items.length
+            };
+
+            groups.set(key, group);
+            items.push(group);
+
+        }
+
+        groups.get(key).episodes.push(event);
+
+    });
+
+    // Sort episodes within each season.
+    groups.forEach(group => {
+
+        group.episodes.sort((a, b) =>
+            a.episodeNumber - b.episodeNumber
+        );
+
+    });
+
+    // Keep single-episode groups as normal cards.
+    return items.flatMap(item => {
+
+        if (
+            item.kind === "episode-group" &&
+            item.episodes.length < 2
+        ) {
+            return item.episodes.map(event => ({
+                kind: "event",
+                event
+            }));
+        }
+
+        return [item];
+
+    });
+
+}
+
+function createCatalogueEpisodeGroup(group) {
+
+    const series = getEpisodeGroupSeries(group);
+    const episodes = group.episodes;
+
+    const watched = episodes.filter(
+        episode => eventProgress[episode.id] === "watched"
+    ).length;
+
+    const total = episodes.length;
+
+    const card = document.createElement("article");
+
+    card.className =
+        "catalogue-card catalogue-episode-group episode-group-item";
+
+    card.dataset.eventIds = JSON.stringify(
+        episodes.map(episode => episode.id)
+    );
+
+    card.dataset.seriesId = group.seriesId;
+    card.dataset.seasonNumber = group.seasonNumber;
+
+    const toggle = document.createElement("button");
+
+    toggle.type = "button";
+    toggle.className =
+        "catalogue-card-open catalogue-episode-group-toggle";
+
+    toggle.setAttribute("aria-expanded", "false");
+
+    if (series) {
+        toggle.appendChild(
+            createArtwork(series, "catalogue-artwork")
+        );
+    }
+
+    const information = document.createElement("div");
+
+    information.className = "catalogue-card-information";
+
+    const category = document.createElement("span");
+    category.className = "catalogue-card-type";
+    category.textContent = "TELEVISION SERIES";
+
+    const title = document.createElement("h3");
+    title.textContent = getEpisodeGroupTitle(group);
+
+    const season = document.createElement("span");
+    season.className = "catalogue-card-date";
+    season.textContent =
+        `SEASON ${group.seasonNumber} · ${total} EPISODES`;
+
+    const progress = document.createElement("span");
+    progress.className = "group-progress";
+    progress.textContent = `${watched}/${total} WATCHED`;
+
+    const progressTrack = document.createElement("div");
+    progressTrack.className = "group-progress-track";
+
+    const progressFill = document.createElement("span");
+    progressFill.className = "group-progress-fill";
+
+    progressFill.style.width =
+        `${total ? watched / total * 100 : 0}%`;
+
+    progressTrack.appendChild(progressFill);
+
+    const expandLabel = document.createElement("span");
+    expandLabel.className = "group-expand-label";
+    expandLabel.textContent = "VIEW EPISODES +";
+
+    information.append(
+        category,
+        title,
+        season,
+        progress,
+        progressTrack,
+        expandLabel
+    );
+
+    toggle.appendChild(information);
+
+    const dropdown = document.createElement("div");
+
+    dropdown.className = "episode-group-dropdown";
+    dropdown.hidden = true;
+
+    const heading = document.createElement("div");
+    heading.className = "episode-group-heading";
+
+    const headingTitle = document.createElement("span");
+    headingTitle.className = "episode-group-name";
+    headingTitle.textContent =
+        `${getEpisodeGroupTitle(group)} · SEASON ${group.seasonNumber}`;
+
+    const close = document.createElement("button");
+    close.type = "button";
+    close.className = "episode-group-close";
+    close.textContent = "×";
+    close.setAttribute("aria-label", "Collapse episode list");
+
+    heading.append(headingTitle, close);
+
+    const list = document.createElement("div");
+    list.className = "episode-group-list";
+
+    episodes.forEach(episode => {
+
+        const row = document.createElement("div");
+        row.className = "episode-row";
+        row.dataset.id = episode.id;
+
+        const info = document.createElement("button");
+        info.type = "button";
+        info.className = "episode-row-info";
+
+        const number = document.createElement("span");
+        number.className = "episode-number";
+        number.textContent =
+            `E${String(episode.episodeNumber).padStart(2, "0")}`;
+
+        const name = document.createElement("span");
+        name.className = "episode-title";
+        name.textContent = episode.title;
+
+        info.append(number, name);
+
+        info.addEventListener("click", () => {
+            openEvent(episode.id);
+        });
+
+        row.append(
+            info,
+            createProgressControl(episode)
+        );
+
+        list.appendChild(row);
+
+    });
+
+    dropdown.append(heading, list);
+
+    function setExpanded(expanded) {
+
+        dropdown.hidden = !expanded;
+
+        toggle.setAttribute(
+            "aria-expanded",
+            String(expanded)
+        );
+
+        card.classList.toggle(
+            "group-expanded",
+            expanded
+        );
+
+        expandLabel.textContent = expanded
+            ? "HIDE EPISODES −"
+            : "VIEW EPISODES +";
+
+    }
+
+    toggle.addEventListener("click", () => {
+        setExpanded(dropdown.hidden);
+    });
+
+    close.addEventListener("click", () => {
+        setExpanded(false);
+    });
+
+    card.append(toggle, dropdown);
+
+    return card;
+
+}
+
+
 
 function renderCatalogue(events) {
 
@@ -902,8 +1146,25 @@ function renderCatalogue(events) {
         const grid = document.createElement("div");
         grid.className = "catalogue-grid";
 
-        groupEvents.forEach(event => {
-            grid.appendChild(createCatalogueCard(event));
+        // GROUP EPISODES BY SERIES AND SEASON
+        const items = groupCatalogueEpisodes(groupEvents);
+
+        items.forEach(item => {
+
+            if (item.kind === "episode-group") {
+
+                grid.appendChild(
+                    createCatalogueEpisodeGroup(item)
+                );
+
+            } else {
+
+                grid.appendChild(
+                    createCatalogueCard(item.event)
+                );
+
+            }
+
         });
 
         section.append(heading, grid);
@@ -912,6 +1173,7 @@ function renderCatalogue(events) {
     });
 
 }
+
 /* =========================================
    MULTIVERSE VIEW
 ========================================= */
