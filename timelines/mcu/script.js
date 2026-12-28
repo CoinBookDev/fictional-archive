@@ -790,17 +790,29 @@ function createTimelineEvent(event, index) {
 
 function getCatalogueGroup(event) {
 
-    // Use phase data if it exists. Otherwise group by release year.
-    const phase = event.phaseName || event.phase;
+    const rawPhase = event.phaseName || event.phase;
 
-    if (phase !== null && phase !== undefined && String(phase).trim()) {
-        return `PHASE ${phase}`;
+    // PHASE GROUPING
+    if (
+        rawPhase !== null &&
+        rawPhase !== undefined &&
+        String(rawPhase).trim() !== ""
+    ) {
+
+        const phase = String(rawPhase)
+            .replace(/^phase\s*/i, "")
+            .trim();
+
+        return `PHASE ${phase.toUpperCase()}`;
+
     }
 
+    // RELEASE YEAR FALLBACK
     const date = String(event.releaseDate || "");
     const year = date.match(/\b\d{4}\b/);
 
     return year ? year[0] : "UNDATED RECORDS";
+
 }
 
 
