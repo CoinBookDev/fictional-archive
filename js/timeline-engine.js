@@ -222,8 +222,13 @@ async load(slug) {
                 Number.isFinite(Number(chronologySort))
                     ? Number(chronologySort)
                     : null,
-            releaseDate: event.release_date || null,
-            franchiseId: event.franchise_id ?? null,
+releaseDate: event.release_date || null,
+
+// Catalogue grouping metadata
+phase: event.phase ?? null,
+phaseName: event.phase_name || null,
+
+franchiseId: event.franchise_id ?? null,
             realityId: event.reality_id ?? null,
             entityId: event.entity_id ?? null,
             imageUrl: event.image_url || null,
