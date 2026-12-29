@@ -1,188 +1,689 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Fictional Archive</title>
+    <meta name="theme-color" content="#090d13">
+    <meta name="description" content="Fictional Archive - An interconnected database of fictional universes, characters, events and locations.">
+
+    <title>Fictional Archive | Intelligence Network</title>
 
     <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/homepage.css">
 </head>
 
 <body>
 
 <div id="app">
 
-<aside class="sidebar" id="site-sidebar">
+    <!-- =================================
+         SIDEBAR
+    ================================== -->
 
-    <div class="brand">
-        <div class="brand-symbol">F</div>
-        <div>
-            <h2>FICTIONAL</h2>
-            <span>ARCHIVE</span>
+    <aside class="sidebar" id="site-sidebar">
+
+        <a href="/fictional-archive/" class="brand">
+            <div class="brand-symbol">F</div>
+
+            <div class="brand-text">
+                <h2>FICTIONAL</h2>
+                <span>ARCHIVE</span>
+            </div>
+        </a>
+
+        <div class="sidebar-system-status">
+            <span class="status-indicator"></span>
+            ARCHIVE NETWORK
+            <span class="status-version">2.0</span>
         </div>
-    </div>
 
-    <div class="sidebar-settings">
+        <nav class="sidebar-navigation">
 
-        <div class="nav-label">PREFERENCES</div>
+            <div class="nav-group">
+                <div class="nav-label">OVERVIEW</div>
 
-        <div class="spoiler-toggle-container">
-            <div class="spoiler-info">
-                <span class="spoiler-icon">🛡</span>
-                <div>
-                    <strong>No-Spoiler Mode</strong>
-                    <small id="spoiler-status">Disabled</small>
-                </div>
+                <a href="/fictional-archive/"
+                   class="nav-item active">
+                    <span class="nav-icon">⌂</span>
+                    <span>Home</span>
+                </a>
             </div>
 
-            <label class="toggle-switch">
-                <input type="checkbox" id="spoiler-toggle">
-                <span class="toggle-slider"></span>
-            </label>
+            <div class="nav-group">
+                <div class="nav-label">DATABASE</div>
+
+                <a href="/fictional-archive/universes/" class="nav-item">
+                    <span class="nav-icon">◈</span>
+                    <span>Universes</span>
+                </a>
+
+                <a href="/fictional-archive/franchises/" class="nav-item">
+                    <span class="nav-icon">▤</span>
+                    <span>Franchises</span>
+                </a>
+
+                <a href="/fictional-archive/characters/" class="nav-item">
+                    <span class="nav-icon">♙</span>
+                    <span>Characters</span>
+                </a>
+
+                <a href="/fictional-archive/locations/" class="nav-item">
+                    <span class="nav-icon">⌖</span>
+                    <span>Locations</span>
+                </a>
+
+                <a href="/fictional-archive/organisations/" class="nav-item">
+                    <span class="nav-icon">▦</span>
+                    <span>Organisations</span>
+                </a>
+
+                <a href="/fictional-archive/objects/" class="nav-item">
+                    <span class="nav-icon">◇</span>
+                    <span>Objects & Artifacts</span>
+                </a>
+            </div>
+
+            <div class="nav-group">
+                <div class="nav-label">INTELLIGENCE</div>
+
+                <a href="/fictional-archive/timelines/" class="nav-item">
+                    <span class="nav-icon">◷</span>
+                    <span>Timelines</span>
+                </a>
+
+                <a href="/fictional-archive/connections/" class="nav-item">
+                    <span class="nav-icon">⌘</span>
+                    <span>Connections</span>
+                </a>
+
+                <a href="/fictional-archive/map/" class="nav-item">
+                    <span class="nav-icon">◎</span>
+                    <span>Earth Explorer</span>
+                </a>
+            </div>
+
+            <div class="nav-group">
+                <div class="nav-label">INFORMATION</div>
+
+                <a href="/fictional-archive/contact/" class="nav-item">
+                    <span class="nav-icon">✉</span>
+                    <span>Contact</span>
+                </a>
+
+                <a href="/fictional-archive/admin/" class="nav-item">
+                    <span class="nav-icon">⚙</span>
+                    <span>Administration</span>
+                </a>
+            </div>
+
+        </nav>
+
+        <!-- PREFERENCES -->
+
+        <div class="sidebar-settings">
+
+            <div class="nav-label">PREFERENCES</div>
+
+            <div class="spoiler-toggle-container">
+
+                <div class="spoiler-info">
+                    <span class="spoiler-icon">◈</span>
+
+                    <div>
+                        <strong>No-Spoiler Mode</strong>
+                        <small id="spoiler-status">Disabled</small>
+                    </div>
+                </div>
+
+                <label class="toggle-switch">
+                    <input type="checkbox" id="spoiler-toggle">
+                    <span class="toggle-slider"></span>
+                </label>
+
+            </div>
+
         </div>
 
-    </div>
-        
-        <div class="nav-label">MAIN MENU</div>
+        <div class="sidebar-footer">
+            <span>FICTIONAL ARCHIVE</span>
+            <small>UNIFIED DATABASE NETWORK</small>
+        </div>
 
-    <nav>
-        <a href="/fictional-archive/" class="nav-item active">Overview</a>
-        <a href="/fictional-archive/universes/" class="nav-item">Universes</a>
-        <a href="/fictional-archive/franchises/" class="nav-item">Franchises</a>
-        <a href="/fictional-archive/characters/" class="nav-item">Characters</a>
-        <a href="/fictional-archive/locations/" class="nav-item">Locations</a>
-        <a href="/fictional-archive/organisations/" class="nav-item">Organisations</a>
-        <a href="/fictional-archive/objects/" class="nav-item">Objects & Artifacts</a>
-    </nav>
+    </aside>
 
-    <div class="nav-label">EXPLORE</div>
 
-    <nav>
-        <a href="/fictional-archive/timelines/" class="nav-item">Timelines</a>
-        <a href="/fictional-archive/connections/" class="nav-item">Connections</a>
-        <a href="/fictional-archive/map/" class="nav-item">Earth Explorer</a>
-    </nav>
+    <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
 
-    <div class="nav-label">ABOUT</div>
 
-    <nav>
-        <a href="/fictional-archive/contact/" class="nav-item">Contact</a>
-        <a href="/fictional-archive/admin/" class="nav-item">Admin</a>
-    </nav>
-    
-</aside>
-
-<div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+    <!-- =================================
+         MAIN CONTENT
+    ================================== -->
 
     <main class="main-content">
 
-<header class="topbar">
+        <!-- HEADER -->
 
-    <button class="mobile-menu-toggle"
-            id="mobile-menu-toggle"
-            aria-label="Open navigation"
-            aria-controls="site-sidebar"
-            aria-expanded="false">
-        ☰
-    </button>
+        <header class="topbar">
 
-    <div class="breadcrumb">ARCHIVE / OVERVIEW</div>
+            <div class="topbar-left">
 
-    <div class="topbar-right">
-        DATABASE STATUS: <span>INITIALISING</span>
-    </div>
+                <button class="mobile-menu-toggle"
+                        id="mobile-menu-toggle"
+                        aria-label="Open navigation"
+                        aria-controls="site-sidebar"
+                        aria-expanded="false">
+                    ☰
+                </button>
 
-</header>
-
-        <section class="welcome">
-            <div class="eyebrow">THE FICTIONAL UNIVERSE DATABASE</div>
-            <h1>Explore the worlds<br>that never existed.</h1>
-            <p>
-                A structured archive of fictional universes,
-                their characters, histories and connections.
-            </p>
-        </section>
-
-        <section class="stats-grid">
-
-            <div class="stat-card">
-                <span>UNIVERSES</span>
-                <h2>08</h2>
-                <p>Registered worlds</p>
-            </div>
-
-            <div class="stat-card">
-                <span>CHARACTERS</span>
-                <h2>124</h2>
-                <p>Indexed individuals</p>
-            </div>
-
-            <div class="stat-card">
-                <span>LOCATIONS</span>
-                <h2>56</h2>
-                <p>Recorded locations</p>
-            </div>
-
-            <div class="stat-card">
-                <span>CONNECTIONS</span>
-                <h2>213</h2>
-                <p>Known relationships</p>
-            </div>
-
-        </section>
-
-        <section class="section">
-            <div class="section-heading">
-                <div>
-                    <div class="eyebrow">DATABASE DIRECTORY</div>
-                    <h2>Featured Universes</h2>
+                <div class="breadcrumb">
+                    ARCHIVE <span>/</span> OVERVIEW
                 </div>
-                <a href="../pages/universes.html">VIEW ALL →</a>
-            </div>
-
-            <div class="universe-grid">
-
-                <article class="universe-card">
-                    <div class="universe-image marvel">
-                        <span>01 / UNIVERSE</span>
-                    </div>
-                    <div class="universe-info">
-                        <h3>Marvel Universe</h3>
-                        <p>Superheroes · Multiverse · Cosmic</p>
-                    </div>
-                </article>
-
-                <article class="universe-card">
-                    <div class="universe-image star-wars">
-                        <span>02 / UNIVERSE</span>
-                    </div>
-                    <div class="universe-info">
-                        <h3>Star Wars</h3>
-                        <p>Space Opera · Galactic History</p>
-                    </div>
-                </article>
-
-                <article class="universe-card">
-                    <div class="universe-image hunger-games">
-                        <span>03 / UNIVERSE</span>
-                    </div>
-                    <div class="universe-info">
-                        <h3>The Hunger Games</h3>
-                        <p>Dystopian · Political · Survival</p>
-                    </div>
-                </article>
 
             </div>
-        </section>
+
+            <div class="topbar-right">
+                <span class="topbar-indicator"></span>
+                PUBLIC ARCHIVE
+            </div>
+
+        </header>
+
+
+        <div class="homepage-content">
+
+
+            <!-- =================================
+                 INTRODUCTION
+            ================================== -->
+
+            <section class="home-hero">
+
+                <div class="hero-content">
+
+                    <div class="hero-eyebrow">
+                        <span class="eyebrow-line"></span>
+                        THE FICTIONAL INTELLIGENCE NETWORK
+                    </div>
+
+                    <h1>
+                        Every world<br>
+                        has a <span>story.</span>
+                    </h1>
+
+                    <p class="hero-description">
+                        An interconnected archive of fictional realities,
+                        their inhabitants, histories and the connections
+                        that bring them together.
+                    </p>
+
+                    <div class="hero-actions">
+
+                        <a href="/fictional-archive/universes/"
+                           class="primary-action">
+                            Explore the archive
+                            <span>↗</span>
+                        </a>
+
+                        <a href="/fictional-archive/timelines/"
+                           class="secondary-action">
+                            Explore timelines
+                        </a>
+
+                    </div>
+
+                    <div class="hero-reference">
+                        <span>FA</span>
+                        <span>UNIFIED FICTIONAL DATABASE</span>
+                        <span>EST. 2026</span>
+                    </div>
+
+                </div>
+
+
+                <!-- DECORATIVE INTELLIGENCE GRAPHIC -->
+
+                <div class="hero-visual">
+
+                    <div class="visual-label visual-label-top">
+                        <span>FIG. 001</span>
+                        <span>REALITY NETWORK</span>
+                    </div>
+
+                    <div class="network-graphic">
+
+                        <div class="network-ring ring-one"></div>
+                        <div class="network-ring ring-two"></div>
+                        <div class="network-ring ring-three"></div>
+
+                        <svg viewBox="0 0 400 400"
+                             class="network-lines"
+                             aria-hidden="true">
+
+                            <line x1="200" y1="200" x2="200" y2="55"/>
+                            <line x1="200" y1="200" x2="345" y2="200"/>
+                            <line x1="200" y1="200" x2="200" y2="345"/>
+                            <line x1="200" y1="200" x2="55" y2="200"/>
+                            <line x1="200" y1="200" x2="95" y2="95"/>
+                            <line x1="200" y1="200" x2="305" y2="95"/>
+                            <line x1="200" y1="200" x2="305" y2="305"/>
+                            <line x1="200" y1="200" x2="95" y2="305"/>
+
+                            <circle cx="200" cy="55" r="4"/>
+                            <circle cx="345" cy="200" r="4"/>
+                            <circle cx="200" cy="345" r="4"/>
+                            <circle cx="55" cy="200" r="4"/>
+                            <circle cx="95" cy="95" r="4"/>
+                            <circle cx="305" cy="95" r="4"/>
+                            <circle cx="305" cy="305" r="4"/>
+                            <circle cx="95" cy="305" r="4"/>
+
+                            <circle cx="200" cy="200" r="9"/>
+
+                        </svg>
+
+                        <div class="network-core">
+                            <span>FA</span>
+                        </div>
+
+                        <div class="network-node node-top">01</div>
+                        <div class="network-node node-right">02</div>
+                        <div class="network-node node-bottom">03</div>
+                        <div class="network-node node-left">04</div>
+
+                    </div>
+
+                    <div class="visual-label visual-label-bottom">
+                        <span>INTERCONNECTED REALITIES</span>
+                        <span>FIG. 001 / 001</span>
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- =================================
+                 ARCHIVE DIRECTORY
+            ================================== -->
+
+            <section class="home-section">
+
+                <div class="section-header">
+
+                    <div>
+                        <div class="section-eyebrow">
+                            01 / DATABASE DIRECTORY
+                        </div>
+
+                        <h2>Explore the archive</h2>
+
+                        <p>
+                            Navigate through the different layers
+                            of fictional worlds.
+                        </p>
+                    </div>
+
+                    <span class="section-reference">
+                        ARCHIVE INDEX
+                    </span>
+
+                </div>
+
+
+                <div class="archive-directory">
+
+                    <a href="/fictional-archive/universes/"
+                       class="archive-entry">
+
+                        <div class="entry-icon">◈</div>
+
+                        <div class="entry-information">
+                            <span class="entry-number">01</span>
+                            <h3>Universes</h3>
+                            <p>Explore fictional realities and worlds.</p>
+                        </div>
+
+                        <span class="entry-arrow">↗</span>
+
+                    </a>
+
+
+                    <a href="/fictional-archive/franchises/"
+                       class="archive-entry">
+
+                        <div class="entry-icon">▤</div>
+
+                        <div class="entry-information">
+                            <span class="entry-number">02</span>
+                            <h3>Franchises</h3>
+                            <p>Discover interconnected media collections.</p>
+                        </div>
+
+                        <span class="entry-arrow">↗</span>
+
+                    </a>
+
+
+                    <a href="/fictional-archive/characters/"
+                       class="archive-entry">
+
+                        <div class="entry-icon">♙</div>
+
+                        <div class="entry-information">
+                            <span class="entry-number">03</span>
+                            <h3>Characters</h3>
+                            <p>Individuals, identities and alternate versions.</p>
+                        </div>
+
+                        <span class="entry-arrow">↗</span>
+
+                    </a>
+
+
+                    <a href="/fictional-archive/locations/"
+                       class="archive-entry">
+
+                        <div class="entry-icon">⌖</div>
+
+                        <div class="entry-information">
+                            <span class="entry-number">04</span>
+                            <h3>Locations</h3>
+                            <p>Places, territories and landmarks.</p>
+                        </div>
+
+                        <span class="entry-arrow">↗</span>
+
+                    </a>
+
+
+                    <a href="/fictional-archive/organisations/"
+                       class="archive-entry">
+
+                        <div class="entry-icon">▦</div>
+
+                        <div class="entry-information">
+                            <span class="entry-number">05</span>
+                            <h3>Organisations</h3>
+                            <p>Groups, institutions and alliances.</p>
+                        </div>
+
+                        <span class="entry-arrow">↗</span>
+
+                    </a>
+
+
+                    <a href="/fictional-archive/objects/"
+                       class="archive-entry">
+
+                        <div class="entry-icon">◇</div>
+
+                        <div class="entry-information">
+                            <span class="entry-number">06</span>
+                            <h3>Objects & Artifacts</h3>
+                            <p>Items, technology and significant artifacts.</p>
+                        </div>
+
+                        <span class="entry-arrow">↗</span>
+
+                    </a>
+
+                </div>
+
+            </section>
+
+
+            <!-- =================================
+                 FEATURED UNIVERSES
+            ================================== -->
+
+            <section class="home-section">
+
+                <div class="section-header">
+
+                    <div>
+                        <div class="section-eyebrow">
+                            02 / REALITY INDEX
+                        </div>
+
+                        <h2>Featured universes</h2>
+
+                        <p>
+                            Enter a reality and discover everything
+                            contained within it.
+                        </p>
+                    </div>
+
+                    <a href="/fictional-archive/universes/"
+                       class="section-link">
+                        ALL UNIVERSES ↗
+                    </a>
+
+                </div>
+
+
+                <div class="featured-universes">
+
+                    <a href="/fictional-archive/universes/"
+                       class="featured-universe marvel-universe">
+
+                        <div class="universe-art">
+                            <span class="art-label">REALITY 001</span>
+                            <div class="art-symbol marvel-symbol">M</div>
+                            <span class="art-coordinate">MARVEL / MULTIVERSE</span>
+                        </div>
+
+                        <div class="featured-universe-info">
+
+                            <div>
+                                <span class="universe-category">SUPERHEROES · MULTIVERSE</span>
+                                <h3>Marvel Universe</h3>
+                            </div>
+
+                            <span class="universe-arrow">↗</span>
+
+                        </div>
+
+                    </a>
+
+
+                    <a href="/fictional-archive/universes/"
+                       class="featured-universe starwars-universe">
+
+                        <div class="universe-art">
+                            <span class="art-label">REALITY 002</span>
+                            <div class="art-symbol starwars-symbol">SW</div>
+                            <span class="art-coordinate">GALACTIC / SPACE OPERA</span>
+                        </div>
+
+                        <div class="featured-universe-info">
+
+                            <div>
+                                <span class="universe-category">SCIENCE FICTION · GALACTIC</span>
+                                <h3>Star Wars</h3>
+                            </div>
+
+                            <span class="universe-arrow">↗</span>
+
+                        </div>
+
+                    </a>
+
+
+                    <a href="/fictional-archive/universes/"
+                       class="featured-universe hunger-universe">
+
+                        <div class="universe-art">
+                            <span class="art-label">REALITY 003</span>
+                            <div class="art-symbol hunger-symbol">HG</div>
+                            <span class="art-coordinate">PANEM / POST-APOCALYPTIC</span>
+                        </div>
+
+                        <div class="featured-universe-info">
+
+                            <div>
+                                <span class="universe-category">DYSTOPIAN · POLITICAL</span>
+                                <h3>The Hunger Games</h3>
+                            </div>
+
+                            <span class="universe-arrow">↗</span>
+
+                        </div>
+
+                    </a>
+
+                </div>
+
+            </section>
+
+
+            <!-- =================================
+                 INTELLIGENCE TOOLS
+            ================================== -->
+
+            <section class="home-section">
+
+                <div class="section-header">
+
+                    <div>
+                        <div class="section-eyebrow">
+                            03 / EXPLORATION SYSTEMS
+                        </div>
+
+                        <h2>Beyond the archive</h2>
+
+                        <p>
+                            Explore the connections between
+                            fictional worlds.
+                        </p>
+                    </div>
+
+                </div>
+
+
+                <div class="intelligence-grid">
+
+                    <a href="/fictional-archive/timelines/"
+                       class="intelligence-card timeline-tool">
+
+                        <div class="tool-topline">
+                            <span>EXPLORATION TOOL / 001</span>
+                            <span>↗</span>
+                        </div>
+
+                        <div class="tool-graphic timeline-graphic">
+                            <div class="timeline-track">
+                                <span></span>
+                                <span></span>
+                                <span></span>
+                                <span></span>
+                            </div>
+                        </div>
+
+                        <h3>Timelines</h3>
+
+                        <p>
+                            Investigate the chronological history
+                            of fictional realities.
+                        </p>
+
+                    </a>
+
+
+                    <a href="/fictional-archive/connections/"
+                       class="intelligence-card connection-tool">
+
+                        <div class="tool-topline">
+                            <span>EXPLORATION TOOL / 002</span>
+                            <span>↗</span>
+                        </div>
+
+                        <div class="tool-graphic connection-graphic">
+                            <span class="connection-point point-a"></span>
+                            <span class="connection-point point-b"></span>
+                            <span class="connection-point point-c"></span>
+                            <span class="connection-point point-d"></span>
+                            <span class="connection-point point-e"></span>
+                        </div>
+
+                        <h3>Connections</h3>
+
+                        <p>
+                            Discover relationships between
+                            characters, events and organisations.
+                        </p>
+
+                    </a>
+
+
+                    <a href="/fictional-archive/map/"
+                       class="intelligence-card map-tool">
+
+                        <div class="tool-topline">
+                            <span>EXPLORATION TOOL / 003</span>
+                            <span>↗</span>
+                        </div>
+
+                        <div class="tool-graphic map-graphic">
+                            <div class="map-grid-lines"></div>
+                            <span class="map-marker marker-a">+</span>
+                            <span class="map-marker marker-b">+</span>
+                            <span class="map-marker marker-c">+</span>
+                        </div>
+
+                        <h3>Earth Explorer</h3>
+
+                        <p>
+                            Investigate fictional locations
+                            across the globe.
+                        </p>
+
+                    </a>
+
+                </div>
+
+            </section>
+
+
+            <!-- =================================
+                 FOOTER
+            ================================== -->
+
+            <footer class="homepage-footer">
+
+                <div class="footer-brand">
+                    <span>F</span>
+                    FICTIONAL ARCHIVE
+                </div>
+
+                <div class="footer-description">
+                    A unified database of fictional worlds.
+                </div>
+
+                <div class="footer-meta">
+                    <span>INDEPENDENT PROJECT</span>
+                    <span>EST. 2026</span>
+                </div>
+
+            </footer>
+
+        </div>
+
+    </main>
+
+</div>
+
+
+<!-- =================================
+     EXISTING SCRIPTS
+================================== -->
 
 <script src="js/data.js"></script>
 
-<!-- Supabase -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/fictional-archive/js/supabase.js"></script>
 
-<!-- Global functionality -->
 <script src="js/backgrounds.js"></script>
 <script src="/fictional-archive/js/app.js"></script>
 <script src="js/spoiler.js"></script>
