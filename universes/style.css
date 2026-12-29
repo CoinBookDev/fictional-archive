@@ -1,0 +1,376 @@
+
+/* =========================================
+   FICTIONAL ARCHIVE
+   UNIVERSE DIRECTORY
+   EDITORIAL ARCHIVE — VERSION 1.0
+========================================= */
+
+
+/* =========================================
+   01. PAGE FOUNDATION
+========================================= */
+
+:root {
+    --universe-paper: #F5F4EF;
+    --universe-white: #FFFFFF;
+    --universe-ink: #202820;
+    --universe-muted: #777D73;
+    --universe-green: #405C49;
+    --universe-green-dark: #293E32;
+    --universe-green-light: #E5EBE3;
+    --universe-terracotta: #BC735B;
+    --universe-line: #E1E0D8;
+    --universe-display: 'Playfair Display', Georgia, serif;
+    --universe-body: 'DM Sans', sans-serif;
+}
+
+.main-content {
+    min-width: 0;
+}
+
+.directory {
+    width: min(1280px, calc(100% - 100px));
+    margin: 0 auto;
+    padding: 55px 0 100px;
+    color: var(--universe-ink);
+    font-family: var(--universe-body);
+}
+
+
+/* =========================================
+   02. TOPBAR
+========================================= */
+
+.topbar {
+    min-height: 76px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 0 max(50px, calc((100% - 1280px) / 2));
+    border-bottom: 1px solid var(--universe-line);
+    background: var(--universe-paper);
+}
+
+.breadcrumb {
+    color: var(--universe-muted);
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 1.7px;
+}
+
+.topbar-right {
+    color: var(--universe-muted);
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+}
+
+.topbar-right span {
+    margin-left: 7px;
+    color: var(--universe-green);
+}
+
+
+/* =========================================
+   03. PAGE INTRODUCTION
+========================================= */
+
+.eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: var(--universe-terracotta);
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 2px;
+}
+
+.eyebrow::before {
+    content: "";
+    width: 25px;
+    height: 1px;
+    background: var(--universe-terracotta);
+}
+
+.page-title {
+    max-width: 850px;
+    margin: 25px 0 15px;
+    color: var(--universe-ink);
+    font-family: var(--universe-display);
+    font-size: clamp(48px, 6vw, 76px);
+    font-weight: 500;
+    letter-spacing: -3px;
+    line-height: 1.05;
+}
+
+.page-description {
+    max-width: 530px;
+    margin: 0;
+    color: var(--universe-muted);
+    font-size: 13px;
+    line-height: 1.9;
+}
+
+
+/* =========================================
+   04. DIRECTORY CONTROLS
+========================================= */
+
+.directory-controls {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 55px;
+    padding: 20px 0;
+    border-top: 1px solid var(--universe-line);
+    border-bottom: 1px solid var(--universe-line);
+}
+
+.directory-controls input,
+.directory-controls select {
+    min-height: 46px;
+    border: 1px solid var(--universe-line);
+    border-radius: 2px;
+    background: var(--universe-white);
+    color: var(--universe-ink);
+    font-family: var(--universe-body);
+    font-size: 11px;
+    outline: none;
+    transition: border-color .2s ease, box-shadow .2s ease;
+}
+
+.directory-controls input {
+    flex: 1;
+    min-width: 0;
+    padding: 0 16px;
+}
+
+.directory-controls input::placeholder {
+    color: #A0A399;
+}
+
+.directory-controls select {
+    width: 205px;
+    padding: 0 35px 0 14px;
+    cursor: pointer;
+}
+
+.directory-controls input:focus,
+.directory-controls select:focus {
+    border-color: var(--universe-green);
+    box-shadow: 0 0 0 3px rgba(64, 92, 73, .08);
+}
+
+
+/* =========================================
+   05. DIRECTORY RESULTS HEADER
+========================================= */
+
+.directory-count {
+    min-height: 55px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: var(--universe-muted);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .7px;
+}
+
+.directory-count:empty {
+    min-height: 25px;
+}
+
+
+/* =========================================
+   06. UNIVERSE GRID
+========================================= */
+
+.universe-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+    align-items: stretch;
+}
+
+
+/* =========================================
+   07. UNIVERSE CARDS
+========================================= */
+
+/*
+   These rules support common card structures.
+   The existing JavaScript can keep generating
+   the actual card contents.
+*/
+
+.universe-grid > * {
+    position: relative;
+    min-width: 0;
+    min-height: 260px;
+    overflow: hidden;
+    border: 1px solid var(--universe-line);
+    background: var(--universe-white);
+    transition:
+        transform .25s ease,
+        border-color .25s ease,
+        box-shadow .25s ease;
+}
+
+.universe-grid > *:hover {
+    transform: translateY(-4px);
+    border-color: var(--universe-green);
+    box-shadow: 0 12px 30px rgba(32, 40, 32, .07);
+}
+
+/* Common image support */
+
+.universe-grid img {
+    display: block;
+    width: 100%;
+    height: 175px;
+    object-fit: cover;
+}
+
+/* Common text support */
+
+.universe-grid h2,
+.universe-grid h3,
+.universe-grid h4 {
+    margin: 0;
+    color: var(--universe-ink);
+    font-family: var(--universe-display);
+    font-size: 23px;
+    font-weight: 500;
+}
+
+.universe-grid p {
+    color: var(--universe-muted);
+    font-size: 11px;
+    line-height: 1.7;
+}
+
+.universe-grid a {
+    color: inherit;
+    text-decoration: none;
+}
+
+/* Common card content wrappers */
+
+.universe-grid > * > div {
+    min-width: 0;
+}
+
+
+/* =========================================
+   08. EMPTY STATE
+========================================= */
+
+.universe-grid:empty::after {
+    content: "No universes found.";
+    grid-column: 1 / -1;
+    display: grid;
+    min-height: 220px;
+    place-items: center;
+    border: 1px dashed var(--universe-line);
+    color: var(--universe-muted);
+    font-family: var(--universe-display);
+    font-size: 22px;
+}
+
+
+/* =========================================
+   09. RESPONSIVE — TABLET
+========================================= */
+
+@media (max-width: 1000px) {
+    .directory {
+        width: calc(100% - 60px);
+    }
+
+    .topbar {
+        padding-left: 30px;
+        padding-right: 30px;
+    }
+
+    .universe-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+
+/* =========================================
+   10. RESPONSIVE — MOBILE
+========================================= */
+
+@media (max-width: 720px) {
+    .directory {
+        width: calc(100% - 40px);
+        padding-top: 45px;
+        padding-bottom: 70px;
+    }
+
+    .topbar {
+        min-height: 65px;
+        padding: 0 20px;
+    }
+
+    .topbar-right {
+        font-size: 8px;
+        letter-spacing: .5px;
+    }
+
+    .page-title {
+        font-size: clamp(43px, 11vw, 62px);
+        letter-spacing: -2px;
+    }
+
+    .directory-controls {
+        align-items: stretch;
+        flex-direction: column;
+        margin-top: 35px;
+    }
+
+    .directory-controls input,
+    .directory-controls select {
+        width: 100%;
+        min-height: 47px;
+    }
+
+    .universe-grid {
+        grid-template-columns: 1fr;
+        gap: 14px;
+    }
+
+    .universe-grid > * {
+        min-height: 230px;
+    }
+}
+
+
+/* =========================================
+   11. SMALL PHONES
+========================================= */
+
+@media (max-width: 420px) {
+    .directory {
+        width: calc(100% - 32px);
+    }
+
+    .topbar {
+        padding: 0 16px;
+    }
+
+    .breadcrumb {
+        font-size: 8px;
+    }
+
+    .topbar-right {
+        font-size: 7px;
+    }
+
+    .page-title {
+        font-size: 43px;
+    }
+}
