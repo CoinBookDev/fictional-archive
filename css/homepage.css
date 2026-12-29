@@ -2062,3 +2062,24 @@ svg {
         padding: 0;
     }
 }
+/* TEMPORARY HOMEPAGE BACKGROUND TEST */
+
+html,
+body,
+#app,
+.main-content,
+.homepage-content {
+    background: #F5F4EF !important;
+    background-image: none !important;
+}
+
+.main-content {
+    box-shadow: none !important;
+}
+
+.homepage-content::before,
+.homepage-content::after,
+.main-content::before,
+.main-content::after {
+    display: none !important;
+}
