@@ -2007,3 +2007,58 @@ a:focus-visible {
     }
 
 }
+/* =========================================
+   HOMEPAGE LAYOUT OVERRIDE
+========================================= */
+
+html,
+body {
+    width: 100%;
+    max-width: 100%;
+    margin: 0;
+    overflow-x: hidden;
+}
+
+#app {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    min-height: 100vh;
+}
+
+.main-content {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    overflow-x: clip;
+}
+
+.homepage-content {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    margin: 0;
+}
+
+/* Prevent oversized child elements */
+.homepage-content *,
+.main-content * {
+    max-width: 100%;
+}
+
+img,
+video,
+canvas,
+svg {
+    max-width: 100%;
+}
+
+@media (max-width: 720px) {
+    .main-content {
+        margin: 0;
+        padding: 0;
+    }
+}
