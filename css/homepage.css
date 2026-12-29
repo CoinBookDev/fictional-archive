@@ -55,11 +55,21 @@ html {
 
 body {
     margin: 0;
-    background: var(--fa-paper);
+    background-color: var(--fa-paper);
+    background-image: none;
     color: var(--fa-ink);
     font-family: var(--fa-body);
     font-size: 14px;
     -webkit-font-smoothing: antialiased;
+}
+
+/* Allow the global theme system to control the page background */
+body[data-fa-active-theme="dark"] {
+    background-color: var(--background, #0b0e13);
+}
+
+body[data-fa-active-theme="doomsday"] {
+    background-color: var(--background, #0b0e13);
 }
 
 body.menu-open {
