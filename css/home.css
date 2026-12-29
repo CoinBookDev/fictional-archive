@@ -1,0 +1,1184 @@
+/* =====================================================
+   FICTIONAL ARCHIVE 2.0
+   GLOBAL DESIGN SYSTEM + HOMEPAGE
+===================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+
+
+/* =====================================================
+   01. DESIGN TOKENS
+===================================================== */
+
+:root {
+    /* Core palette */
+    --fa-background: #F4F3EF;
+    --fa-surface: #FFFFFF;
+    --fa-surface-soft: #EAEAE4;
+
+    --fa-navy: #18243A;
+    --fa-navy-light: #25334D;
+
+    --fa-blue: #315CF5;
+    --fa-blue-hover: #2449D6;
+
+    --fa-orange: #F07845;
+
+    --fa-text: #18243A;
+    --fa-text-secondary: #687386;
+    --fa-text-light: #929BA9;
+
+    --fa-border: #E2E3DF;
+    --fa-border-strong: #D1D4D0;
+
+    /* Typography */
+    --fa-heading-font: 'Space Grotesk', sans-serif;
+    --fa-body-font: 'Inter', sans-serif;
+    --fa-mono-font: 'IBM Plex Mono', monospace;
+
+    /* Layout */
+    --fa-sidebar-width: 250px;
+    --fa-content-width: 1440px;
+
+    /* Spacing */
+    --fa-radius-sm: 8px;
+    --fa-radius-md: 14px;
+    --fa-radius-lg: 22px;
+
+    /* Shadows */
+    --fa-shadow-soft: 0 8px 30px rgba(24, 36, 58, 0.06);
+    --fa-shadow-hover: 0 16px 40px rgba(24, 36, 58, 0.10);
+
+    /* Legacy compatibility */
+    --background: var(--fa-background);
+    --sidebar: var(--fa-surface);
+    --surface: var(--fa-surface);
+    --surface-light: var(--fa-surface-soft);
+    --gold: var(--fa-blue);
+    --gold-muted: var(--fa-blue-hover);
+    --text: var(--fa-text);
+    --text-muted: var(--fa-text-secondary);
+    --border: var(--fa-border);
+
+    --border-color: var(--fa-border);
+    --card-background: var(--fa-surface);
+    --text-primary: var(--fa-text);
+    --text-secondary: var(--fa-text-secondary);
+}
+
+
+/* =====================================================
+   02. RESET
+===================================================== */
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 100px;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+
+    background: var(--fa-background);
+    color: var(--fa-text);
+
+    font-family: var(--fa-body-font);
+    font-size: 14px;
+    line-height: 1.6;
+
+    -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+select,
+textarea {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+img {
+    display: block;
+    max-width: 100%;
+}
+
+::selection {
+    background: rgba(49, 92, 245, 0.18);
+    color: var(--fa-navy);
+}
+
+
+/* =====================================================
+   03. GLOBAL LAYOUT
+===================================================== */
+
+#app {
+    min-height: 100vh;
+    display: flex;
+}
+
+.main-content {
+    width: calc(100% - var(--fa-sidebar-width));
+    min-width: 0;
+
+    margin-left: var(--fa-sidebar-width);
+    padding: 0 56px 80px;
+}
+
+.main-content > * {
+    max-width: var(--fa-content-width);
+    margin-left: auto;
+    margin-right: auto;
+}
+
+
+/* =====================================================
+   04. SIDEBAR
+===================================================== */
+
+.sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
+
+    z-index: 100;
+
+    width: var(--fa-sidebar-width);
+    height: 100vh;
+
+    display: flex;
+    flex-direction: column;
+
+    padding: 30px 20px;
+
+    background: var(--fa-surface);
+    border-right: 1px solid var(--fa-border);
+
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    margin-bottom: 48px;
+}
+
+.brand-symbol {
+    width: 42px;
+    height: 42px;
+
+    display: grid;
+    place-items: center;
+
+    background: var(--fa-navy);
+    border-radius: 12px;
+
+    color: white;
+    font-family: var(--fa-heading-font);
+    font-size: 22px;
+    font-weight: 700;
+
+    border: none;
+}
+
+.brand h2 {
+    margin: 0;
+
+    color: var(--fa-navy);
+    font-family: var(--fa-heading-font);
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: -0.3px;
+}
+
+.brand span {
+    display: block;
+    margin-top: 2px;
+
+    color: var(--fa-text-secondary);
+    font-family: var(--fa-mono-font);
+    font-size: 9px;
+    letter-spacing: 1px;
+}
+
+.nav-label {
+    margin: 25px 0 10px 12px;
+
+    color: var(--fa-text-light);
+    font-family: var(--fa-mono-font);
+    font-size: 9px;
+    font-weight: 500;
+    letter-spacing: 1.4px;
+    text-transform: uppercase;
+}
+
+.nav-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    min-height: 43px;
+    padding: 10px 12px;
+    margin-bottom: 3px;
+
+    border-radius: var(--fa-radius-sm);
+
+    color: var(--fa-text-secondary);
+    font-size: 13px;
+    font-weight: 500;
+
+    transition:
+        background 0.2s ease,
+        color 0.2s ease;
+}
+
+.nav-item:hover {
+    background: var(--fa-surface-soft);
+    color: var(--fa-navy);
+}
+
+.nav-item.active {
+    background: #EAF0FF;
+    color: var(--fa-blue);
+    font-weight: 600;
+}
+
+.sidebar-footer {
+    margin-top: auto;
+    padding: 20px 10px 0;
+
+    border-top: 1px solid var(--fa-border);
+
+    color: var(--fa-text-light);
+    font-family: var(--fa-mono-font);
+    font-size: 9px;
+    line-height: 1.8;
+    letter-spacing: 0.5px;
+}
+
+.sidebar-footer span {
+    color: var(--fa-blue);
+}
+
+
+/* =====================================================
+   05. TOPBAR
+===================================================== */
+
+.topbar {
+    position: relative;
+
+    height: 76px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    border-bottom: 1px solid var(--fa-border);
+}
+
+.breadcrumb {
+    color: var(--fa-text-secondary);
+    font-size: 12px;
+}
+
+.topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+
+    color: var(--fa-text-secondary);
+    font-size: 12px;
+}
+
+.topbar-right span {
+    color: var(--fa-blue);
+}
+
+
+/* =====================================================
+   06. BUTTONS
+===================================================== */
+
+.fa-button {
+    min-height: 46px;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+
+    padding: 0 20px;
+
+    border: 1px solid transparent;
+    border-radius: 10px;
+
+    background: var(--fa-blue);
+    color: white;
+
+    font-size: 13px;
+    font-weight: 600;
+
+    transition:
+        background 0.2s ease,
+        transform 0.2s ease;
+}
+
+.fa-button:hover {
+    background: var(--fa-blue-hover);
+    transform: translateY(-2px);
+}
+
+.fa-button-secondary {
+    background: transparent;
+    border-color: var(--fa-border-strong);
+    color: var(--fa-navy);
+}
+
+.fa-button-secondary:hover {
+    background: var(--fa-surface-soft);
+    color: var(--fa-navy);
+}
+
+
+/* =====================================================
+   07. HOMEPAGE CONTAINER
+===================================================== */
+
+.home-page {
+    max-width: var(--fa-content-width);
+    margin: 0 auto;
+}
+
+
+/* =====================================================
+   08. HERO
+===================================================== */
+
+.home-hero {
+    position: relative;
+
+    min-height: 490px;
+
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    align-items: center;
+    gap: 40px;
+
+    padding: 65px 0 75px;
+
+    overflow: hidden;
+}
+
+.hero-content {
+    position: relative;
+    z-index: 2;
+}
+
+.hero-eyebrow,
+.fa-eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    margin-bottom: 22px;
+
+    color: var(--fa-blue);
+    font-family: var(--fa-mono-font);
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+}
+
+.hero-eyebrow::before {
+    content: "";
+    width: 22px;
+    height: 2px;
+    background: var(--fa-blue);
+}
+
+.hero-title {
+    max-width: 650px;
+    margin: 0 0 22px;
+
+    color: var(--fa-navy);
+    font-family: var(--fa-heading-font);
+    font-size: clamp(48px, 6vw, 78px);
+    font-weight: 600;
+    letter-spacing: -4px;
+    line-height: 1.02;
+}
+
+.hero-title span {
+    color: var(--fa-blue);
+}
+
+.hero-description {
+    max-width: 450px;
+    margin: 0 0 30px;
+
+    color: var(--fa-text-secondary);
+    font-size: 15px;
+    line-height: 1.9;
+}
+
+.hero-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+
+/* Hero visual */
+
+.hero-visual {
+    position: relative;
+
+    min-height: 350px;
+
+    display: grid;
+    place-items: center;
+}
+
+.hero-visual img {
+    width: 100%;
+    height: 350px;
+
+    object-fit: cover;
+    border-radius: var(--fa-radius-lg);
+}
+
+.hero-visual::before {
+    content: "";
+
+    position: absolute;
+    inset: -20px;
+
+    z-index: -1;
+
+    background:
+        radial-gradient(
+            circle,
+            rgba(49, 92, 245, 0.12),
+            transparent 70%
+        );
+}
+
+.hero-visual-placeholder {
+    width: 100%;
+    aspect-ratio: 1.2;
+
+    display: grid;
+    place-items: center;
+
+    border-radius: var(--fa-radius-lg);
+
+    background:
+        radial-gradient(
+            circle at 65% 35%,
+            rgba(49, 92, 245, 0.35),
+            transparent 35%
+        ),
+        linear-gradient(
+            140deg,
+            #253A68,
+            #18243A 65%,
+            #111A2B
+        );
+
+    color: white;
+    font-family: var(--fa-heading-font);
+    font-size: 64px;
+    font-weight: 700;
+    letter-spacing: -5px;
+}
+
+.hero-visual-placeholder::after {
+    content: "FICTIONAL ARCHIVE";
+
+    position: absolute;
+    bottom: 28px;
+    right: 28px;
+
+    color: rgba(255,255,255,0.55);
+    font-family: var(--fa-mono-font);
+    font-size: 9px;
+    letter-spacing: 2px;
+}
+
+
+/* =====================================================
+   09. FEATURED UNIVERSE
+===================================================== */
+
+.featured-section {
+    margin-top: 20px;
+}
+
+.featured-universe {
+    position: relative;
+
+    min-height: 330px;
+
+    display: flex;
+    align-items: flex-end;
+
+    padding: 42px;
+
+    overflow: hidden;
+    border-radius: var(--fa-radius-lg);
+
+    background: var(--fa-navy);
+    color: white;
+}
+
+.featured-universe img {
+    position: absolute;
+    inset: 0;
+
+    width: 100%;
+    height: 100%;
+
+    object-fit: cover;
+    opacity: 0.58;
+}
+
+.featured-universe::after {
+    content: "";
+
+    position: absolute;
+    inset: 0;
+
+    background: linear-gradient(
+        90deg,
+        rgba(13, 23, 43, 0.96),
+        rgba(13, 23, 43, 0.5) 65%,
+        rgba(13, 23, 43, 0.1)
+    );
+}
+
+.featured-content {
+    position: relative;
+    z-index: 2;
+
+    max-width: 520px;
+}
+
+.featured-label {
+    margin-bottom: 14px;
+
+    color: #AFC0FF;
+    font-family: var(--fa-mono-font);
+    font-size: 10px;
+    letter-spacing: 1.5px;
+}
+
+.featured-title {
+    margin: 0 0 12px;
+
+    color: white;
+    font-family: var(--fa-heading-font);
+    font-size: clamp(34px, 4vw, 48px);
+    font-weight: 600;
+    letter-spacing: -1.5px;
+    line-height: 1.1;
+}
+
+.featured-description {
+    max-width: 420px;
+    margin: 0 0 22px;
+
+    color: rgba(255,255,255,0.76);
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+.featured-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+
+    color: white;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.featured-link:hover {
+    color: #AFC0FF;
+}
+
+
+/* =====================================================
+   10. SECTION HEADINGS
+===================================================== */
+
+.home-section {
+    margin-top: 90px;
+}
+
+.home-section-heading {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 20px;
+
+    margin-bottom: 28px;
+}
+
+.home-section-heading h2 {
+    margin: 0;
+
+    color: var(--fa-navy);
+    font-family: var(--fa-heading-font);
+    font-size: clamp(25px, 3vw, 34px);
+    font-weight: 600;
+    letter-spacing: -1.2px;
+}
+
+.home-section-heading p {
+    margin: 8px 0 0;
+
+    color: var(--fa-text-secondary);
+    font-size: 13px;
+}
+
+.section-link {
+    color: var(--fa-blue);
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+
+/* =====================================================
+   11. ARCHIVE INDEX
+===================================================== */
+
+.archive-index {
+    border-top: 1px solid var(--fa-border);
+}
+
+.archive-row {
+    min-height: 100px;
+
+    display: grid;
+    grid-template-columns: 65px 1fr 1.1fr 35px;
+    align-items: center;
+    gap: 20px;
+
+    padding: 20px 12px;
+
+    border-bottom: 1px solid var(--fa-border);
+
+    transition:
+        padding 0.2s ease,
+        background 0.2s ease;
+}
+
+.archive-row:hover {
+    padding-left: 20px;
+    padding-right: 20px;
+
+    background: var(--fa-surface);
+}
+
+.archive-number {
+    color: var(--fa-blue);
+    font-family: var(--fa-mono-font);
+    font-size: 12px;
+}
+
+.archive-name {
+    color: var(--fa-navy);
+    font-family: var(--fa-heading-font);
+    font-size: 21px;
+    font-weight: 600;
+    letter-spacing: -0.5px;
+}
+
+.archive-description {
+    color: var(--fa-text-secondary);
+    font-size: 12px;
+}
+
+.archive-arrow {
+    color: var(--fa-blue);
+    font-size: 20px;
+    text-align: right;
+}
+
+
+/* =====================================================
+   12. DISCOVERY SECTION
+===================================================== */
+
+.discovery-panel {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+
+    overflow: hidden;
+    border-radius: var(--fa-radius-lg);
+
+    background: var(--fa-surface-soft);
+}
+
+.discovery-item {
+    min-height: 230px;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+
+    padding: 30px;
+
+    border-right: 1px solid var(--fa-border-strong);
+    border-bottom: 1px solid var(--fa-border-strong);
+
+    transition: background 0.2s ease;
+}
+
+.discovery-item:hover {
+    background: white;
+}
+
+.discovery-index {
+    color: var(--fa-blue);
+    font-family: var(--fa-mono-font);
+    font-size: 10px;
+    letter-spacing: 1px;
+}
+
+.discovery-item h3 {
+    margin: 25px 0 8px;
+
+    color: var(--fa-navy);
+    font-family: var(--fa-heading-font);
+    font-size: 25px;
+    font-weight: 600;
+    letter-spacing: -0.8px;
+}
+
+.discovery-item p {
+    max-width: 300px;
+    margin: 0;
+
+    color: var(--fa-text-secondary);
+    font-size: 12px;
+    line-height: 1.8;
+}
+
+.discovery-arrow {
+    align-self: flex-end;
+    color: var(--fa-blue);
+    font-size: 22px;
+}
+
+
+/* =====================================================
+   13. RECENT ADDITIONS
+===================================================== */
+
+.activity-feed {
+    border-top: 1px solid var(--fa-border);
+}
+
+.activity-item {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+
+    padding: 20px 5px;
+
+    border-bottom: 1px solid var(--fa-border);
+}
+
+.activity-marker {
+    width: 9px;
+    height: 9px;
+    flex-shrink: 0;
+
+    border-radius: 50%;
+    background: var(--fa-blue);
+}
+
+.activity-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.activity-content h3 {
+    margin: 0;
+
+    color: var(--fa-navy);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.activity-content p {
+    margin: 4px 0 0;
+
+    color: var(--fa-text-secondary);
+    font-size: 11px;
+}
+
+.activity-date {
+    color: var(--fa-text-light);
+    font-family: var(--fa-mono-font);
+    font-size: 10px;
+    white-space: nowrap;
+}
+
+
+/* =====================================================
+   14. FOOTER
+===================================================== */
+
+.home-footer {
+    margin-top: 100px;
+    padding: 35px 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+
+    border-top: 1px solid var(--fa-border);
+}
+
+.footer-brand {
+    color: var(--fa-navy);
+    font-family: var(--fa-heading-font);
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.footer-note {
+    color: var(--fa-text-light);
+    font-family: var(--fa-mono-font);
+    font-size: 9px;
+    letter-spacing: 0.5px;
+}
+
+.footer-links {
+    display: flex;
+    gap: 22px;
+
+    color: var(--fa-text-secondary);
+    font-size: 11px;
+}
+
+.footer-links a:hover {
+    color: var(--fa-blue);
+}
+
+
+/* =====================================================
+   15. ACCOUNT MENU COMPATIBILITY
+===================================================== */
+
+.account-menu,
+.account-dropdown,
+.settings-panel {
+    font-family: var(--fa-body-font);
+}
+
+.account-menu button,
+.account-dropdown button,
+.settings-panel button {
+    font-family: inherit;
+}
+
+
+/* =====================================================
+   16. MOBILE NAVIGATION
+===================================================== */
+
+.mobile-menu-toggle {
+    display: none;
+
+    width: 42px;
+    height: 42px;
+
+    align-items: center;
+    justify-content: center;
+
+    border: 1px solid var(--fa-border);
+    border-radius: 10px;
+
+    background: white;
+    color: var(--fa-navy);
+
+    font-size: 20px;
+}
+
+.sidebar-backdrop {
+    display: none;
+}
+
+
+/* =====================================================
+   17. RESPONSIVE: TABLET
+===================================================== */
+
+@media (max-width: 1100px) {
+
+    .main-content {
+        padding-left: 35px;
+        padding-right: 35px;
+    }
+
+    .home-hero {
+        grid-template-columns: 1fr 0.8fr;
+        gap: 20px;
+    }
+
+    .hero-title {
+        font-size: clamp(45px, 6vw, 65px);
+    }
+
+}
+
+
+/* =====================================================
+   18. RESPONSIVE: MOBILE
+===================================================== */
+
+@media (max-width: 800px) {
+
+    :root {
+        --fa-sidebar-width: 260px;
+    }
+
+    .main-content {
+        width: 100%;
+        margin-left: 0;
+        padding: 0 24px 50px;
+    }
+
+    .sidebar {
+        width: 260px;
+        transform: translateX(-100%);
+        transition: transform 0.3s ease;
+        z-index: 1001;
+    }
+
+    .sidebar.open {
+        transform: translateX(0);
+        box-shadow: 12px 0 40px rgba(24, 36, 58, 0.15);
+    }
+
+    .sidebar .brand h2,
+    .sidebar .brand span,
+    .sidebar .nav-label,
+    .sidebar .nav-item,
+    .sidebar .sidebar-footer {
+        display: block;
+    }
+
+    .sidebar-backdrop {
+        display: block;
+
+        position: fixed;
+        inset: 0;
+        z-index: 1000;
+
+        background: rgba(24, 36, 58, 0.35);
+
+        opacity: 0;
+        visibility: hidden;
+
+        transition:
+            opacity 0.3s ease,
+            visibility 0.3s ease;
+    }
+
+    .sidebar-backdrop.visible {
+        opacity: 1;
+        visibility: visible;
+    }
+
+    .mobile-menu-toggle {
+        display: flex;
+        flex-shrink: 0;
+    }
+
+    .topbar {
+        height: 68px;
+        gap: 12px;
+    }
+
+    body.menu-open {
+        overflow: hidden;
+    }
+
+    .home-hero {
+        grid-template-columns: 1fr;
+        padding: 55px 0;
+        gap: 35px;
+    }
+
+    .hero-title {
+        max-width: 600px;
+        font-size: clamp(46px, 10vw, 68px);
+        letter-spacing: -2.5px;
+    }
+
+    .hero-visual {
+        min-height: 240px;
+    }
+
+    .hero-visual img {
+        height: 260px;
+    }
+
+    .featured-universe {
+        min-height: 300px;
+        padding: 28px;
+    }
+
+    .home-section {
+        margin-top: 65px;
+    }
+
+}
+
+
+/* =====================================================
+   19. RESPONSIVE: SMALL PHONES
+===================================================== */
+
+@media (max-width: 520px) {
+
+    .main-content {
+        padding-left: 18px;
+        padding-right: 18px;
+    }
+
+    .breadcrumb {
+        font-size: 10px;
+    }
+
+    .topbar-right {
+        display: none;
+    }
+
+    .hero-title {
+        font-size: 46px;
+        letter-spacing: -2px;
+    }
+
+    .hero-description {
+        font-size: 13px;
+    }
+
+    .hero-actions {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .hero-actions .fa-button {
+        width: 100%;
+    }
+
+    .featured-universe {
+        min-height: 320px;
+        padding: 24px;
+    }
+
+    .featured-title {
+        font-size: 34px;
+    }
+
+    .home-section-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .archive-row {
+        grid-template-columns: 35px 1fr 25px;
+        gap: 12px;
+        min-height: 85px;
+    }
+
+    .archive-description {
+        display: none;
+    }
+
+    .archive-name {
+        font-size: 18px;
+    }
+
+    .discovery-panel {
+        grid-template-columns: 1fr;
+    }
+
+    .discovery-item {
+        min-height: 190px;
+        border-right: none;
+    }
+
+    .activity-item {
+        gap: 12px;
+    }
+
+    .activity-date {
+        font-size: 9px;
+    }
+
+    .home-footer {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .footer-links {
+        flex-wrap: wrap;
+    }
+
+}
+
+
+/* =====================================================
+   20. ACCESSIBILITY & MOTION
+===================================================== */
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+    outline: 3px solid rgba(49, 92, 245, 0.35);
+    outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+
+
+/* Keep hidden elements hidden */
+[hidden] {
+    display: none !important;
+}
