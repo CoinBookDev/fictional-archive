@@ -141,7 +141,7 @@ body {
     max-width: none;
 
     margin-left: var(--sidebar-width);
-    padding: 0 55px 65px;
+    padding: 0 30px 65px 24px;
 
     overflow-x: clip;
 }
