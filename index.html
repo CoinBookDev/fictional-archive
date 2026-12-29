@@ -22,51 +22,219 @@
          HEADER
     ========================================== -->
 
-    <header class="site-header">
 
-        <a href="/fictional-archive/" class="brand">
-            <span class="brand-symbol">F</span>
+<header class="topbar">
 
-            <span class="brand-name">
-                FICTIONAL
-                <strong>ARCHIVE</strong>
-            </span>
-        </a>
+    <div class="topbar-main">
 
-        <nav class="desktop-navigation">
-            <a href="/fictional-archive/universes/">Universes</a>
-            <a href="/fictional-archive/franchises/">Franchises</a>
-            <a href="/fictional-archive/characters/">Characters</a>
-            <a href="/fictional-archive/locations/">Locations</a>
-            <a href="/fictional-archive/organisations/">Organisations</a>
-            <a href="/fictional-archive/objects/">Objects</a>
-    
-            <a href="/fictional-archive/timelines/">Timelines</a>
-            <a href="/fictional-archive/connections/">Connections</a>
-            <a href="/fictional-archive/map/">Earth</a>
+        <div class="topbar-left">
 
-            <a href="/fictional-archive/contact/">Contact</a>
-        </nav>
-
-        <div class="header-actions">
-
-            <a href="/fictional-archive/connections/" class="header-explore">
-                Explore archive <span>↗</span>
-            </a>
-
-            <button
-                class="mobile-menu-toggle"
-                id="mobile-menu-toggle"
-                aria-label="Open navigation"
-                aria-controls="site-sidebar"
-                aria-expanded="false">
-                <span></span>
-                <span></span>
+            <button class="mobile-menu-toggle"
+                    id="mobile-menu-toggle"
+                    aria-label="Open sidebar"
+                    aria-controls="site-sidebar"
+                    aria-expanded="false">
+                ☰
             </button>
+
+            <a href="/fictional-archive/" class="topbar-brand">
+                FICTIONAL <span>ARCHIVE</span>
+            </a>
 
         </div>
 
-    </header>
+        <div class="topbar-right">
+            <span class="topbar-indicator"></span>
+            PUBLIC ARCHIVE
+        </div>
+
+    </div>
+
+    <nav class="category-navigation" aria-label="Main navigation">
+
+        <!-- UNIVERSES -->
+
+        <div class="category-item">
+            <button class="category-trigger"
+                    aria-expanded="false"
+                    aria-controls="menu-universes"
+                    data-menu="menu-universes">
+                Universes <span class="category-chevron">⌄</span>
+            </button>
+
+            <div class="category-menu" id="menu-universes" hidden>
+
+                <div class="menu-heading">
+                    <span>01 / REALITY DATABASE</span>
+                    <h3>Universes</h3>
+                    <p>Discover fictional realities and their franchises.</p>
+                </div>
+
+                <div class="menu-links">
+                    <a href="/fictional-archive/universes/">
+                        <strong>All universes</strong>
+                        <span>Explore fictional realities</span>
+                    </a>
+
+                    <a href="/fictional-archive/franchises/">
+                        <strong>Franchises</strong>
+                        <span>Explore media collections</span>
+                    </a>
+                </div>
+
+            </div>
+        </div>
+
+
+        <!-- CHARACTERS -->
+
+        <div class="category-item">
+            <button class="category-trigger"
+                    aria-expanded="false"
+                    aria-controls="menu-characters"
+                    data-menu="menu-characters">
+                Characters <span class="category-chevron">⌄</span>
+            </button>
+
+            <div class="category-menu" id="menu-characters" hidden>
+
+                <div class="menu-heading">
+                    <span>02 / CHARACTER DATABASE</span>
+                    <h3>Characters</h3>
+                    <p>Explore identities, individuals and alternate versions.</p>
+                </div>
+
+                <div class="menu-links">
+                    <a href="/fictional-archive/characters/">
+                        <strong>All characters</strong>
+                        <span>Browse the character database</span>
+                    </a>
+
+                    <a href="/fictional-archive/characters/">
+                        <strong>Character versions</strong>
+                        <span>Discover alternate identities</span>
+                    </a>
+                </div>
+
+            </div>
+        </div>
+
+
+        <!-- ARCHIVE -->
+
+        <div class="category-item">
+            <button class="category-trigger"
+                    aria-expanded="false"
+                    aria-controls="menu-archive"
+                    data-menu="menu-archive">
+                Archive <span class="category-chevron">⌄</span>
+            </button>
+
+            <div class="category-menu" id="menu-archive" hidden>
+
+                <div class="menu-heading">
+                    <span>03 / ARCHIVE INDEX</span>
+                    <h3>Archive</h3>
+                    <p>Investigate the people, places and objects of fictional worlds.</p>
+                </div>
+
+                <div class="menu-links">
+                    <a href="/fictional-archive/locations/">
+                        <strong>Locations</strong>
+                        <span>Places and territories</span>
+                    </a>
+
+                    <a href="/fictional-archive/organisations/">
+                        <strong>Organisations</strong>
+                        <span>Groups and institutions</span>
+                    </a>
+
+                    <a href="/fictional-archive/objects/">
+                        <strong>Objects & Artifacts</strong>
+                        <span>Items and technology</span>
+                    </a>
+                </div>
+
+            </div>
+        </div>
+
+
+        <!-- EXPLORE -->
+
+        <div class="category-item">
+            <button class="category-trigger"
+                    aria-expanded="false"
+                    aria-controls="menu-explore"
+                    data-menu="menu-explore">
+                Explore <span class="category-chevron">⌄</span>
+            </button>
+
+            <div class="category-menu" id="menu-explore" hidden>
+
+                <div class="menu-heading">
+                    <span>04 / EXPLORATION SYSTEMS</span>
+                    <h3>Explore</h3>
+                    <p>Go beyond individual archive entries.</p>
+                </div>
+
+                <div class="menu-links">
+                    <a href="/fictional-archive/timelines/">
+                        <strong>Timelines</strong>
+                        <span>Chronological histories</span>
+                    </a>
+
+                    <a href="/fictional-archive/connections/">
+                        <strong>Connections</strong>
+                        <span>Relationships between entities</span>
+                    </a>
+
+                    <a href="/fictional-archive/map/">
+                        <strong>Earth Explorer</strong>
+                        <span>Explore fictional geography</span>
+                    </a>
+                </div>
+
+            </div>
+        </div>
+
+
+        <!-- INFORMATION -->
+
+        <div class="category-item">
+            <button class="category-trigger"
+                    aria-expanded="false"
+                    aria-controls="menu-information"
+                    data-menu="menu-information">
+                Information <span class="category-chevron">⌄</span>
+            </button>
+
+            <div class="category-menu" id="menu-information" hidden>
+
+                <div class="menu-heading">
+                    <span>05 / NETWORK INFORMATION</span>
+                    <h3>Information</h3>
+                    <p>More about the Fictional Archive project.</p>
+                </div>
+
+                <div class="menu-links">
+                    <a href="/fictional-archive/contact/">
+                        <strong>Contact</strong>
+                        <span>Get in touch</span>
+                    </a>
+
+                    <a href="/fictional-archive/admin/">
+                        <strong>Administration</strong>
+                        <span>Archive management</span>
+                    </a>
+                </div>
+
+            </div>
+        </div>
+
+    </nav>
+
+</header>
+
 
 
     <!-- =========================================
